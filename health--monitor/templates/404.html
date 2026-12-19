@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HealthAI — 404 Not Found</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#080c18;--text:#eef2ff;--muted:#6b7db3;--cyan:#00f5ff;--pink:#ff2d78;--purple:#a259ff;--red:#ff3b5c;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.center{text-align:center;position:relative;z-index:1;padding:40px 20px;animation:fadeUp .6s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* BIG 404 */
+.big404{font-family:'Syne',sans-serif;font-size:clamp(100px,20vw,200px);font-weight:800;line-height:1;letter-spacing:-6px;margin-bottom:0;position:relative;display:inline-block;}
+.big404 .n4a{background:linear-gradient(135deg,var(--cyan),#0066ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.big404 .n0{background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:glitch 3s infinite;}
+.big404 .n4b{background:linear-gradient(135deg,var(--purple),#6b2fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+@keyframes glitch{
+  0%,90%,100%{transform:none;filter:none;}
+  91%{transform:skew(-2deg);filter:hue-rotate(90deg);}
+  92%{transform:skew(2deg) translateX(-4px);filter:hue-rotate(180deg);}
+  93%{transform:none;filter:none;}
+  94%{transform:translateX(4px) skew(-1deg);filter:hue-rotate(270deg);}
+  95%{transform:none;filter:none;}
+}
+
+/* ECG flatline */
+.flatline{width:280px;height:40px;margin:0 auto 28px;overflow:hidden;opacity:.35;}
+.fl-svg{width:200%;animation:flScroll 2s linear infinite;}
+@keyframes flScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.err-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:10px;}
+.err-sub{font-size:15px;color:var(--muted);max-width:420px;margin:0 auto 36px;line-height:1.7;}
+
+/* PULSE RING */
+.pulse-ring{width:16px;height:16px;border-radius:50%;background:var(--red);display:inline-block;margin-right:8px;animation:pr 1.5s ease-in-out infinite;}
+@keyframes pr{0%{box-shadow:0 0 0 0 rgba(255,59,92,.6)}70%{box-shadow:0 0 0 12px rgba(255,59,92,0)}100%{box-shadow:0 0 0 0 rgba(255,59,92,0)}}
+
+.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:40px;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:12px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:all .25s;}
+.btn-cyan{background:linear-gradient(135deg,var(--cyan),#0066ff);color:#000;box-shadow:0 4px 20px rgba(0,245,255,.3);}
+.btn-cyan:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,245,255,.5);}
+.btn-ghost{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);color:var(--text);}
+.btn-ghost:hover{border-color:rgba(0,245,255,.3);color:var(--cyan);}
+.btn-red{background:linear-gradient(135deg,var(--red),var(--pink));color:#fff;box-shadow:0 4px 20px rgba(255,59,92,.3);}
+.btn-red:hover{transform:translateY(-2px);}
+
+/* QUICK LINKS */
+.quick-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.q-link{padding:6px 16px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--muted);text-decoration:none;font-size:12px;font-weight:500;transition:all .2s;}
+.q-link:hover{border-color:rgba(0,245,255,.25);color:var(--cyan);}
+
+#global-sos{position:fixed;bottom:100px;left:20px;z-index:9998;width:52px;height:52px;background:linear-gradient(135deg,#ff3b5c,#ff2d78);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(255,59,92,.5);animation:sp 2s infinite;text-decoration:none;}
+#global-sos span{font-size:10px;font-weight:900;color:#fff;font-family:'Syne',sans-serif;}
+@keyframes sp{0%,100%{box-shadow:0 4px 20px rgba(255,59,92,.5)}50%{box-shadow:0 4px 30px rgba(255,59,92,.9),0 0 0 8px rgba(255,59,92,.12)}}
+.watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;}
+.wm-dot{width:6px;height:6px;border-radius:50%;background:#a259ff;animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.6)}70%{box-shadow:0 0 0 8px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.6px;color:rgba(162,89,255,.45);}
+.wm-text b{color:rgba(162,89,255,.9);}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="center">
+  <div class="big404"><span class="n4a">4</span><span class="n0">0</span><span class="n4b">4</span></div>
+
+  <div class="flatline">
+    <svg class="fl-svg" viewBox="0 0 600 40" fill="none">
+      <polyline points="0,20 80,20 100,20 110,4 118,36 126,20 140,20 230,20 240,3 248,37 256,20 270,20 350,20 360,4 368,36 376,20 390,20 600,20" stroke="#ff3b5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div class="err-title"><span class="pulse-ring"></span>Signal Lost. Page Not Found.</div>
+  <p class="err-sub">The health record you're looking for doesn't exist or has been moved. Let's get you back on track.</p>
+
+  <div class="btns">
+    <a href="/patient" class="btn btn-cyan">🏠 Go to Dashboard</a>
+    <a href="/" class="btn btn-ghost">← Login</a>
+    <a href="/emergency-guide" class="btn btn-red">🚨 Emergency</a>
+  </div>
+
+  <div class="quick-links">
+    <a href="/history" class="q-link">📊 History</a>
+    <a href="/analytics" class="q-link">📈 Analytics</a>
+    <a href="/appointments" class="q-link">📅 Appointments</a>
+    <a href="/chat-page" class="q-link">💬 Chat</a>
+    <a href="/profile" class="q-link">👤 Profile</a>
+  </div>
+</div>
+
+<a href="/emergency-guide" id="global-sos"><span>SOS</span></a>
+<div class="watermark"><div class="wm-dot"></div><div class="wm-text"><b>MADHAVAN</b> AI&DS</div></div>
+
+<script>
+(function(){const c=document.getElementById('bg'),ctx=c.getContext('2d');let W,H,pts=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}rs();window.addEventListener('resize',rs);
+const cols=['rgba(0,245,255,','rgba(255,45,120,','rgba(162,89,255,'];
+for(let i=0;i<80;i++)pts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.3+.3,a:Math.random()*.4+.08,col:cols[Math.floor(Math.random()*cols.length)]});
+(function draw(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.col+p.a+')';ctx.fill();});requestAnimationFrame(draw);})();})();
+
+// Auto-redirect after 30s
+let secs=30;const timer=setInterval(()=>{secs--;if(secs<=0){clearInterval(timer);window.location='/patient';}},1000);
+</script>
+</body>
+</html>

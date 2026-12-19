@@ -6,32 +6,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root{--teal:#0ABFBC;--teal-dk:#089599;--navy:#0D1B2A;--card:#111f2e;--card2:#0d1a28;--border:rgba(10,191,188,0.14);--text:#E8F4F8;--muted:#6B8FA3;--green:#06D6A0;--red:#F87171;--orange:#FB923C;}
+    :root{--cyan:#ff2d78;--cyan-dk:#cc1f5e;--bg:#050810;--card:rgba(13,18,37,0.92);--card2:#0d1a28;--border:rgba(255,45,120,0.12);--text:#eef2ff;--muted:#6b7db3;--green:#00ff88;--red:#ff3b5c;--orange:#ff6b35;}
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-    body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;}
-    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(10,191,188,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(10,191,188,0.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,45,120,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,120,0.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
     .page{max-width:1100px;margin:0 auto;padding:28px 20px 60px;position:relative;z-index:1;}
 
     /* NAV */
     nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:10px;}
     .nav-logo{display:flex;align-items:center;gap:10px;}
-    .nav-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--teal),var(--green));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(10,191,188,0.35);}
+    .nav-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--cyan),var(--green));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(255,45,120,0.35);}
     .nav-name{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#fff;}
-    .nav-name span{color:var(--teal);}
+    .nav-name span{color:var(--cyan);}
     .nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-    .live-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--green);background:rgba(6,214,160,0.1);border:1px solid rgba(6,214,160,0.25);padding:5px 12px;border-radius:20px;font-weight:600;}
+    .live-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--green);background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.25);padding:5px 12px;border-radius:20px;font-weight:600;}
     .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.3s infinite;}
     @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
     .nav-btn{padding:8px 14px;background:transparent;border:1.5px solid var(--border);border-radius:9px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;text-decoration:none;transition:all 0.2s;display:inline-block;}
-    .nav-btn:hover{border-color:var(--teal);color:var(--teal);}
-    .nav-btn.danger{border-color:rgba(248,113,113,0.3);color:var(--red);}
-    .refresh-bar{height:2px;background:var(--teal);transform-origin:left;animation:refBar 10s linear infinite;border-radius:2px;margin-bottom:24px;}
+    .nav-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+    .nav-btn.danger{border-color:rgba(255,59,92,0.3);color:var(--red);}
+    .refresh-bar{height:2px;background:var(--cyan);transform-origin:left;animation:refBar 10s linear infinite;border-radius:2px;margin-bottom:24px;}
     @keyframes refBar{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
 
     /* TABS */
     .tab-bar{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px;margin-bottom:24px;overflow-x:auto;}
     .tab{padding:9px 18px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all 0.2s;display:flex;align-items:center;gap:7px;}
-    .tab.active{background:var(--teal);color:#fff;box-shadow:0 3px 12px rgba(10,191,188,0.3);}
+    .tab.active{background:var(--cyan);color:#fff;box-shadow:0 3px 12px rgba(255,45,120,0.3);}
     .tab-panel{display:none;}
     .tab-panel.active{display:block;animation:fadeIn 0.3s ease;}
     @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
@@ -40,7 +40,7 @@
     .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px;}
     .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;position:relative;overflow:hidden;}
     .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
-    .stat-card.c-total::before{background:var(--teal);}
+    .stat-card.c-total::before{background:var(--cyan);}
     .stat-card.c-high::before{background:var(--red);}
     .stat-card.c-mod::before{background:var(--orange);}
     .stat-card.c-low::before{background:var(--green);}
@@ -49,7 +49,7 @@
     .stat-label{font-size:11px;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:0.6px;}
 
     /* EMERGENCY ALERT */
-    #emergencyAlert{display:none;background:rgba(248,113,113,0.1);border:1.5px solid var(--red);border-radius:12px;padding:14px 18px;margin-bottom:20px;align-items:center;gap:12px;animation:shake2 0.4s ease;}
+    #emergencyAlert{display:none;background:rgba(255,59,92,0.1);border:1.5px solid var(--red);border-radius:12px;padding:14px 18px;margin-bottom:20px;align-items:center;gap:12px;animation:shake2 0.4s ease;}
     #emergencyAlert.show{display:flex;}
     @keyframes shake2{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
     .emer-dot{width:12px;height:12px;min-width:12px;border-radius:50%;background:var(--red);animation:sosPulse 1s infinite;}
@@ -63,26 +63,26 @@
     /* TABLE */
     .filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
     .filter-btn{padding:6px 16px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;}
-    .filter-btn.active,.filter-btn:hover{background:var(--teal);border-color:var(--teal);color:#fff;}
-    .search-input{padding:7px 14px;background:var(--card2);border:1px solid var(--border);border-radius:20px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;min-width:180px;margin-left:auto;}
-    .search-input:focus{border-color:var(--teal);}
+    .filter-btn.active,.filter-btn:hover{background:var(--cyan);border-color:var(--cyan);color:#fff;}
+    .search-input{padding:7px 14px;background:rgba(8,12,24,0.95);border:1px solid var(--border);border-radius:20px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;min-width:180px;margin-left:auto;}
+    .search-input:focus{border-color:var(--cyan);}
     .search-input::placeholder{color:#2a4050;}
     .table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border);}
     table{width:100%;border-collapse:collapse;font-size:13px;}
-    thead{background:rgba(10,191,188,0.05);}
+    thead{background:rgba(255,45,120,0.05);}
     th{padding:12px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;cursor:pointer;user-select:none;}
-    th:hover{color:var(--teal);}
+    th:hover{color:var(--cyan);}
     td{padding:12px 14px;border-top:1px solid var(--border);vertical-align:middle;}
-    tr.high-row td{background:rgba(248,113,113,0.04);}
+    tr.high-row td{background:rgba(255,59,92,0.04);}
     tr:hover td{background:rgba(255,255,255,0.02);}
     .risk-pill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;}
-    .low{background:rgba(6,214,160,0.12);color:var(--green);}
-    .mod{background:rgba(251,146,60,0.12);color:var(--orange);}
-    .high{background:rgba(248,113,113,0.12);color:var(--red);}
+    .low{background:rgba(0,255,136,0.12);color:var(--green);}
+    .mod{background:rgba(255,107,53,0.12);color:var(--orange);}
+    .high{background:rgba(255,59,92,0.12);color:var(--red);}
     .score-bar{height:4px;border-radius:2px;background:rgba(255,255,255,0.06);width:60px;display:inline-block;vertical-align:middle;margin-left:8px;overflow:hidden;}
-    .score-fill{height:100%;border-radius:2px;background:var(--teal);}
+    .score-fill{height:100%;border-radius:2px;background:var(--cyan);}
     .action-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;cursor:pointer;transition:all 0.2s;}
-    .action-btn:hover{border-color:var(--teal);color:var(--teal);}
+    .action-btn:hover{border-color:var(--cyan);color:var(--cyan);}
     .action-btn.note{border-color:rgba(167,139,250,0.3);color:#a78bfa;}
     .action-btn.note:hover{background:rgba(167,139,250,0.08);}
 
@@ -97,28 +97,28 @@
     .presc-form{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;}
     .field{margin-bottom:14px;}
     .field label{display:block;font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:7px;}
-    .field input,.field select,.field textarea{width:100%;padding:11px 14px;background:var(--navy);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;resize:vertical;}
-    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);}
+    .field input,.field select,.field textarea{width:100%;padding:11px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;resize:vertical;}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan);}
     .field input::placeholder,.field textarea::placeholder{color:#2a4050;}
-    .field select option{background:var(--navy);}
-    .btn-primary{padding:11px 20px;background:linear-gradient(135deg,var(--teal),var(--teal-dk));border:none;border-radius:10px;color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(10,191,188,0.25);transition:all 0.2s;}
-    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(10,191,188,0.35);}
+    .field select option{background:var(--bg);}
+    .btn-primary{padding:11px 20px;background:linear-gradient(135deg,var(--cyan),var(--cyan-dk));border:none;border-radius:10px;color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(255,45,120,0.25);transition:all 0.2s;}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,45,120,0.35);}
     .presc-list{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;max-height:480px;overflow-y:auto;}
-    .presc-item{background:var(--navy);border-radius:10px;padding:14px;border-left:3px solid var(--teal);}
+    .presc-item{background:var(--bg);border-radius:10px;padding:14px;border-left:3px solid var(--cyan);}
     .presc-patient{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:4px;}
-    .presc-med{font-size:13px;color:var(--teal);margin-bottom:4px;}
+    .presc-med{font-size:13px;color:var(--cyan);margin-bottom:4px;}
     .presc-note{font-size:12px;color:var(--muted);line-height:1.5;}
     .presc-date{font-size:10px;color:rgba(107,143,163,0.5);margin-top:6px;}
     .presc-empty{text-align:center;color:var(--muted);padding:30px;font-size:13px;}
 
     /* APPOINTMENTS */
     .appt-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-    .appt-card-item{background:var(--navy);border-radius:12px;padding:16px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;transition:border-color 0.2s;}
-    .appt-card-item:hover{border-color:var(--teal);}
+    .appt-card-item{background:var(--bg);border-radius:12px;padding:16px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;transition:border-color 0.2s;}
+    .appt-card-item:hover{border-color:var(--cyan);}
     .appt-info h4{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px;}
     .appt-info p{font-size:12px;color:var(--muted);}
     .appt-time{text-align:right;flex-shrink:0;}
-    .appt-date-badge{background:rgba(10,191,188,0.1);border:1px solid rgba(10,191,188,0.2);color:var(--teal);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:4px;}
+    .appt-date-badge{background:rgba(255,45,120,0.1);border:1px solid rgba(255,45,120,0.2);color:var(--cyan);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:4px;}
     .appt-t{font-size:12px;color:var(--muted);}
 
     /* PATIENT MONITOR */
@@ -130,12 +130,12 @@
     .mc-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;}
     .mc-phone{font-size:11px;color:var(--muted);margin-top:2px;}
     .mc-vitals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;}
-    .mc-vital{text-align:center;background:var(--navy);border-radius:8px;padding:8px 6px;}
+    .mc-vital{text-align:center;background:var(--bg);border-radius:8px;padding:8px 6px;}
     .mc-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
     .mc-key{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;}
     .mc-footer{display:flex;justify-content:space-between;align-items:center;}
     .mc-score{font-size:12px;color:var(--muted);}
-    .mc-score b{color:var(--teal);}
+    .mc-score b{color:var(--cyan);}
 
     /* MODAL */
     .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:2000;display:none;align-items:center;justify-content:center;}
@@ -148,10 +148,10 @@
 
     /* WATERMARK */
     .watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;user-select:none;}
-    .wm-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 1.4s ease-in-out infinite;}
-    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(10,191,188,0.5)}70%{box-shadow:0 0 0 8px rgba(10,191,188,0)}100%{box-shadow:0 0 0 0 rgba(10,191,188,0)}}
-    .wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.6px;color:rgba(10,191,188,0.5);}
-    .wm-text b{color:rgba(10,191,188,0.85);}
+    .wm-dot{width:6px;height:6px;border-radius:50%;background:#a259ff;animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.6)}70%{box-shadow:0 0 0 8px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.6px;color:rgba(162,89,255,.45);}
+.wm-text b{color:rgba(162,89,255,.9);}
     @media(max-width:700px){.stats-grid{grid-template-columns:1fr 1fr;}.chart-grid,.presc-grid,.appt-grid{grid-template-columns:1fr;}.monitor-grid{grid-template-columns:1fr;}}
   </style>
 </head>
@@ -161,12 +161,12 @@
   <!-- NAV -->
   <nav>
     <div class="nav-logo">
-      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div class="nav-icon" style="background:transparent;box-shadow:none;padding:2px;overflow:hidden;"><img src="/static/img/logo.png" alt="MADDY Logo" style="width:100%;height:100%;object-fit:contain;border-radius:8px;"/></div>
       <div class="nav-name">Health<span>AI</span></div>
     </div>
     <div class="nav-right">
       <span class="live-badge"><span class="live-dot"></span>LIVE</span>
-      <span style="font-size:12px;color:var(--muted)" id="countdown">Refresh in 10s</span>
+      <span style="font-size:12px;color:var(--muted)" id="countdown">Refresh in 60s</span>
       <a href="/appointments" class="nav-btn">📅 Appointments</a>
       <a href="/analytics" class="nav-btn">📈 Analytics</a>
       <a href="/logout" class="nav-btn danger">Logout</a>
@@ -260,9 +260,9 @@
           <span class="risk-pill {% if r[10]=='High Risk' %}high{% elif r[10]=='Moderate Risk' %}mod{% else %}low{% endif %}">{{ r[10] }}</span>
         </div>
         <div class="mc-vitals">
-          <div class="mc-vital"><div class="mc-val" style="color:#F87171">{{ r[7] }}</div><div class="mc-key">HR bpm</div></div>
-          <div class="mc-vital"><div class="mc-val" style="color:#0ABFBC">{{ r[8] }}</div><div class="mc-key">SpO₂ %</div></div>
-          <div class="mc-vital"><div class="mc-val" style="color:#FB923C">{{ r[9] }}</div><div class="mc-key">Temp °C</div></div>
+          <div class="mc-vital"><div class="mc-val" style="color:#ff3b5c">{{ r[7] }}</div><div class="mc-key">HR bpm</div></div>
+          <div class="mc-vital"><div class="mc-val" style="color:#ff2d78">{{ r[8] }}</div><div class="mc-key">SpO₂ %</div></div>
+          <div class="mc-vital"><div class="mc-val" style="color:#ff6b35">{{ r[9] }}</div><div class="mc-key">Temp °C</div></div>
         </div>
         <div class="mc-footer">
           <div class="mc-score">Score: <b>{{ r[11] }}/100</b></div>
@@ -291,20 +291,33 @@
     <div class="presc-grid">
       <div class="presc-form">
         <div class="section-title">Write Prescription</div>
-        <div class="field"><label>Patient Name</label><input type="text" id="p-name" placeholder="Patient full name"/></div>
-        <div class="field"><label>Medication</label><input type="text" id="p-med" placeholder="e.g. Paracetamol 500mg"/></div>
-        <div class="field"><label>Dosage &amp; Frequency</label><input type="text" id="p-dose" placeholder="e.g. 1 tablet twice daily"/></div>
-        <div class="field"><label>Duration</label><input type="text" id="p-dur" placeholder="e.g. 5 days"/></div>
-        <div class="field"><label>Doctor Notes</label><textarea id="p-notes" rows="3" placeholder="Additional instructions for patient…"></textarea></div>
-        <div class="field"><label>Severity</label>
-          <select id="p-sev"><option value="routine">Routine</option><option value="urgent">Urgent</option><option value="emergency">Emergency</option></select>
-        </div>
-        <button class="btn-primary" onclick="savePrescription()">💊 Save Prescription</button>
+        <form action="/prescribe" method="post" id="prescForm">
+          <div class="field"><label>Patient Name</label><input type="text" name="patient_name" id="p-name" placeholder="Patient full name" required/></div>
+          <div class="field"><label>Medication</label><input type="text" name="medication" id="p-med" placeholder="e.g. Paracetamol 500mg" required/></div>
+          <div class="field"><label>Dosage &amp; Frequency</label><input type="text" name="dosage" id="p-dose" placeholder="e.g. 1 tablet twice daily"/></div>
+          <div class="field"><label>Duration</label><input type="text" name="duration" id="p-dur" placeholder="e.g. 5 days"/></div>
+          <div class="field"><label>Doctor Notes</label><textarea name="notes" id="p-notes" rows="3" placeholder="Additional instructions for patient…"></textarea></div>
+          <div class="field"><label>Severity</label>
+            <select name="severity" id="p-sev"><option value="routine">Routine</option><option value="urgent">Urgent</option><option value="emergency">Emergency</option></select>
+          </div>
+          <button type="submit" class="btn-primary">💊 Save Prescription</button>
+        </form>
       </div>
       <div>
         <div class="section-title">Saved Prescriptions</div>
         <div class="presc-list" id="prescList">
+          {% if prescriptions %}
+            {% for p in prescriptions %}
+            <div class="presc-item" style="border-left-color:{% if p[7]=='emergency' %}#ff3b5c{% elif p[7]=='urgent' %}#ff6b35{% else %}var(--cyan){% endif %}">
+              <div class="presc-patient">{{ p[1] }} <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:{% if p[7]=='emergency' %}rgba(255,59,92,0.15){% elif p[7]=='urgent' %}rgba(255,107,53,0.15){% else %}rgba(255,45,120,0.1){% endif %};color:{% if p[7]=='emergency' %}#ff3b5c{% elif p[7]=='urgent' %}#ff6b35{% else %}#ff2d78{% endif %}">{{ p[7] }}</span></div>
+              <div class="presc-med">💊 {{ p[3] }}{% if p[4] %} · {{ p[4] }}{% endif %}{% if p[5] %} · {{ p[5] }}{% endif %}</div>
+              {% if p[6] %}<div class="presc-note">{{ p[6] }}</div>{% endif %}
+              <div class="presc-date">👨‍⚕️ Dr. {{ p[2] }} &nbsp;·&nbsp; 📅 {{ p[8][:10] if p[8] else '' }}</div>
+            </div>
+            {% endfor %}
+          {% else %}
           <div class="presc-empty">No prescriptions yet. Write one on the left.</div>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -312,22 +325,67 @@
 
   <!-- TAB: APPOINTMENTS -->
   <div class="tab-panel" id="tab-appointments">
-    <div class="section-title">Upcoming Appointments</div>
-    {% if data %}
-    <div class="appt-grid" id="apptGrid">
-      <!-- populated from /appointments data via JS or show static -->
-      <div class="card" style="text-align:center;color:var(--muted);padding:40px;">
-        <div style="font-size:36px;margin-bottom:12px;">📅</div>
-        <div style="font-size:14px;margin-bottom:8px;">View all appointments</div>
-        <a href="/appointments" style="color:var(--teal);text-decoration:none;font-size:13px;">Go to Appointments →</a>
-      </div>
+    <div class="section-title">My Appointments</div>
+    {% if appointments %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+          <tr>
+            <td style="color:var(--muted)">{{ loop.index }}</td>
+            <td style="font-weight:600">{{ a[1] }}</td>
+            <td>
+              <span style="background:rgba(255,45,120,0.1);border:1px solid rgba(255,45,120,0.2);color:var(--cyan);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">{{ a[3] }}</span>
+            </td>
+            <td style="color:var(--muted)">{{ a[4] }}</td>
+            <td>
+              {% if a[5] == 'accepted' %}
+                <span style="background:rgba(0,255,136,0.12);color:var(--green);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">✓ Accepted</span>
+              {% elif a[5] == 'rejected' %}
+                <span style="background:rgba(255,59,92,0.12);color:var(--red);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">✗ Rejected</span>
+              {% else %}
+                <span style="background:rgba(255,107,53,0.12);color:var(--orange);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">⏳ Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if a[5] == 'pending' %}
+              <div style="display:flex;gap:6px;">
+                <form action="/appointment-action" method="post" style="display:inline">
+                  <input type="hidden" name="id" value="{{ a[0] }}"/>
+                  <input type="hidden" name="action" value="accepted"/>
+                  <button type="submit" style="padding:4px 12px;border-radius:6px;border:1px solid rgba(0,255,136,0.4);background:rgba(0,255,136,0.08);color:var(--green);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='rgba(0,255,136,0.18)'" onmouseout="this.style.background='rgba(0,255,136,0.08)'">✓ Accept</button>
+                </form>
+                <form action="/appointment-action" method="post" style="display:inline">
+                  <input type="hidden" name="id" value="{{ a[0] }}"/>
+                  <input type="hidden" name="action" value="rejected"/>
+                  <button type="submit" style="padding:4px 12px;border-radius:6px;border:1px solid rgba(255,59,92,0.4);background:rgba(255,59,92,0.08);color:var(--red);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,59,92,0.18)'" onmouseout="this.style.background='rgba(255,59,92,0.08)'">✗ Reject</button>
+                </form>
+              </div>
+              {% else %}
+                <span style="font-size:11px;color:var(--muted);">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
     {% else %}
-    <div style="text-align:center;color:var(--muted);padding:60px;">No appointments scheduled.</div>
-    {% endif %}
-    <div style="margin-top:20px">
-      <a href="/appointments" class="btn-primary" style="display:inline-block;text-decoration:none;padding:11px 24px;">📅 Manage All Appointments</a>
+    <div style="text-align:center;color:var(--muted);padding:60px;">
+      <div style="font-size:36px;margin-bottom:12px;">📅</div>
+      <div style="font-size:14px;">No appointments scheduled for you yet.</div>
     </div>
+    {% endif %}
   </div>
 
 </div><!-- /page -->
@@ -340,7 +398,7 @@
       <button class="modal-close" onclick="closeModal()">×</button>
     </div>
     <div id="noteVitals" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:20px;"></div>
-    <div class="field"><label>Doctor's Note</label><textarea id="noteText" rows="5" placeholder="Write your clinical notes, observations, or follow-up instructions here…" style="width:100%;padding:12px 14px;background:var(--navy);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical;"></textarea></div>
+    <div class="field"><label>Doctor's Note</label><textarea id="noteText" rows="5" placeholder="Write your clinical notes, observations, or follow-up instructions here…" style="width:100%;padding:12px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:vertical;"></textarea></div>
     <div style="display:flex;gap:10px;margin-top:4px;">
       <button class="btn-primary" onclick="saveNote()" style="flex:1;">Save Note</button>
       <button onclick="closeModal()" style="flex:1;padding:11px;background:transparent;border:1.5px solid var(--border);border-radius:10px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;">Cancel</button>
@@ -352,8 +410,7 @@
 
 <script>
 // ── AUTO REFRESH ──
-let cd=10;
-setInterval(()=>{cd--;document.getElementById('countdown').textContent='Refresh in '+cd+'s';if(cd<=0)location.reload();},1000);
+let cd=60;setInterval(()=>{cd--;document.getElementById('countdown').textContent='Refresh in '+cd+'s';if(cd<=0)location.reload();},1000);
 
 // ── TABS ──
 function showTab(id,btn){
@@ -409,55 +466,25 @@ const gc='rgba(255,255,255,0.04)',tc='#6B8FA3';
 const baseOpts={responsive:true,animation:{duration:600},plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:10},maxTicksLimit:8},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}};
 
 if(hr.length>0){
-  new Chart(document.getElementById('hrChart'),{type:'bar',data:{labels,datasets:[{label:'HR',data:hr,backgroundColor:hr.map(v=>v>100||v<60?'rgba(248,113,113,0.7)':'rgba(10,191,188,0.5)'),borderRadius:4}]},options:{...baseOpts}});
-  new Chart(document.getElementById('spo2Chart'),{type:'bar',data:{labels,datasets:[{label:'SpO2',data:spo2,backgroundColor:spo2.map(v=>v<95?'rgba(251,146,60,0.7)':'rgba(6,214,160,0.5)'),borderRadius:4}]},options:{...baseOpts}});
+  new Chart(document.getElementById('hrChart'),{type:'bar',data:{labels,datasets:[{label:'HR',data:hr,backgroundColor:hr.map(v=>v>100||v<60?'rgba(255,59,92,0.7)':'rgba(255,45,120,0.5)'),borderRadius:4}]},options:{...baseOpts}});
+  new Chart(document.getElementById('spo2Chart'),{type:'bar',data:{labels,datasets:[{label:'SpO2',data:spo2,backgroundColor:spo2.map(v=>v<95?'rgba(255,107,53,0.7)':'rgba(0,255,136,0.5)'),borderRadius:4}]},options:{...baseOpts}});
   new Chart(document.getElementById('scoreChart'),{type:'line',data:{labels,datasets:[{label:'Score',data:score,borderColor:'#a78bfa',backgroundColor:'rgba(167,139,250,0.1)',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:'#a78bfa',borderWidth:2}]},options:{...baseOpts}});
   const riskCounts={high:allData.filter(r=>r[10]==='High Risk').length,mod:allData.filter(r=>r[10]==='Moderate Risk').length,low:allData.filter(r=>r[10]==='Low Risk').length};
-  new Chart(document.getElementById('riskChart'),{type:'doughnut',data:{labels:['High Risk','Moderate','Low Risk'],datasets:[{data:[riskCounts.high,riskCounts.mod,riskCounts.low],backgroundColor:['rgba(248,113,113,0.8)','rgba(251,146,60,0.8)','rgba(6,214,160,0.8)'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,animation:{duration:600},plugins:{legend:{labels:{color:tc,font:{size:12},boxWidth:12}}}}});
+  new Chart(document.getElementById('riskChart'),{type:'doughnut',data:{labels:['High Risk','Moderate','Low Risk'],datasets:[{data:[riskCounts.high,riskCounts.mod,riskCounts.low],backgroundColor:['rgba(255,59,92,0.8)','rgba(255,107,53,0.8)','rgba(0,255,136,0.8)'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,animation:{duration:600},plugins:{legend:{labels:{color:tc,font:{size:12},boxWidth:12}}}}});
 }
 
-// ── PRESCRIPTIONS ──
-let prescriptions=JSON.parse(localStorage.getItem('haiPresc')||'[]');
-renderPresc();
-
-function savePrescription(){
-  const n=document.getElementById('p-name').value.trim();
-  const m=document.getElementById('p-med').value.trim();
-  if(!n||!m){alert('Please fill patient name and medication.');return;}
-  const p={id:Date.now(),patient:n,med:m,dose:document.getElementById('p-dose').value,dur:document.getElementById('p-dur').value,notes:document.getElementById('p-notes').value,sev:document.getElementById('p-sev').value,date:new Date().toLocaleDateString()};
-  prescriptions.unshift(p);
-  localStorage.setItem('haiPresc',JSON.stringify(prescriptions));
-  renderPresc();
-  ['p-name','p-med','p-dose','p-dur','p-notes'].forEach(id=>document.getElementById(id).value='');
-}
-
-function renderPresc(){
-  const el=document.getElementById('prescList');
-  if(prescriptions.length===0){el.innerHTML='<div class="presc-empty">No prescriptions yet. Write one on the left.</div>';return;}
-  el.innerHTML=prescriptions.map(p=>`
-    <div class="presc-item">
-      <div class="presc-patient">${p.patient} <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${p.sev==='emergency'?'rgba(248,113,113,0.15)':p.sev==='urgent'?'rgba(251,146,60,0.15)':'rgba(10,191,188,0.1)'};color:${p.sev==='emergency'?'#F87171':p.sev==='urgent'?'#FB923C':'#0ABFBC'}">${p.sev}</span></div>
-      <div class="presc-med">💊 ${p.med} ${p.dose?'· '+p.dose:''} ${p.dur?'· '+p.dur:''}</div>
-      ${p.notes?`<div class="presc-note">${p.notes}</div>`:''}
-      <div class="presc-date">📅 ${p.date} <button onclick="deletePresc(${p.id})" style="margin-left:10px;background:transparent;border:none;color:rgba(248,113,113,0.5);cursor:pointer;font-size:11px;">Delete</button></div>
-    </div>`).join('');
-}
-
-function deletePresc(id){
-  prescriptions=prescriptions.filter(p=>p.id!==id);
-  localStorage.setItem('haiPresc',JSON.stringify(prescriptions));
-  renderPresc();
-}
+// ── PRESCRIPTIONS — handled by server-side form POST ──
+// (prescriptions are now saved to the database via /prescribe route)
 
 // ── NOTE MODAL ──
 let currentNote='';
 function openNote(name,risk,hr,spo2,temp,score){
   document.getElementById('notePatient').textContent=name;
   document.getElementById('noteVitals').innerHTML=`
-    <div style="background:var(--navy);border-radius:8px;padding:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#F87171">${hr}</div><div style="font-size:10px;color:var(--muted)">HR bpm</div></div>
-    <div style="background:var(--navy);border-radius:8px;padding:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#0ABFBC">${spo2}</div><div style="font-size:10px;color:var(--muted)">SpO₂ %</div></div>
-    <div style="background:var(--navy);border-radius:8px;padding:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#FB923C">${temp}</div><div style="font-size:10px;color:var(--muted)">Temp °C</div></div>
-    <div style="background:var(--navy);border-radius:8px;padding:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#a78bfa">${score}</div><div style="font-size:10px;color:var(--muted)">Score</div></div>`;
+    <div style="background:var(--bg);border-radius:8px;padding:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#ff3b5c">${hr}</div><div style="font-size:10px;color:var(--muted)">HR bpm</div></div>
+    <div style="background:var(--bg);border-radius:8px;padding:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#ff2d78">${spo2}</div><div style="font-size:10px;color:var(--muted)">SpO₂ %</div></div>
+    <div style="background:var(--bg);border-radius:8px;padding:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#ff6b35">${temp}</div><div style="font-size:10px;color:var(--muted)">Temp °C</div></div>
+    <div style="background:var(--bg);border-radius:8px;padding:10px;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#a78bfa">${score}</div><div style="font-size:10px;color:var(--muted)">Score</div></div>`;
   const saved=localStorage.getItem('note_'+name)||'';
   document.getElementById('noteText').value=saved;
   currentNote=name;
@@ -466,7 +493,7 @@ function openNote(name,risk,hr,spo2,temp,score){
 function saveNote(){
   localStorage.setItem('note_'+currentNote,document.getElementById('noteText').value);
   closeModal();
-  const n=document.createElement('div');n.style.cssText='position:fixed;top:20px;right:20px;background:rgba(6,214,160,0.15);border:1px solid var(--green);color:var(--green);padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;font-family:Syne,sans-serif;font-weight:700;';n.textContent='✓ Note saved!';document.body.appendChild(n);setTimeout(()=>n.remove(),2000);
+  const n=document.createElement('div');n.style.cssText='position:fixed;top:20px;right:20px;background:rgba(0,255,136,0.15);border:1px solid var(--green);color:var(--green);padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;font-family:Syne,sans-serif;font-weight:700;';n.textContent='✓ Note saved!';document.body.appendChild(n);setTimeout(()=>n.remove(),2000);
 }
 function closeModal(){document.getElementById('noteModal').classList.remove('show');}
 document.getElementById('noteModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});

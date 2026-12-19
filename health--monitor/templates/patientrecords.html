@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HealthAI — Patient Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#02040d;--card:rgba(13,18,37,0.92);--border:rgba(255,45,120,0.12);--text:#eef2ff;--muted:#6b7db3;--pink:#ff2d78;--green:#00ff88;--red:#ff3b5c;--orange:#ff6b35;--cyan:#00f5ff;--purple:#a259ff;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,45,120,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,120,.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.page{max-width:1000px;margin:0 auto;padding:28px 20px 80px;position:relative;z-index:1;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(5,8,16,.9);backdrop-filter:blur(20px);border:1px solid rgba(255,45,120,.08);border-radius:18px;margin-bottom:32px;flex-wrap:wrap;gap:10px;}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.nav-icon{width:38px;height:38px;border-radius:10px;overflow:hidden;}
+.nav-icon img{width:100%;height:100%;object-fit:cover;}
+.nav-name{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;}
+.nav-name span{color:var(--pink);}
+.nav-link{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border:1px solid transparent;transition:all .2s;}
+.nav-link:hover{border-color:rgba(255,45,120,.2);color:var(--pink);}
+.page-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;}
+.page-sub{font-size:14px;color:var(--muted);margin-bottom:24px;}
+.sec-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.9px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* PATIENT SELECTOR */
+.patient-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:28px;}
+.patient-card{padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;text-decoration:none;color:var(--text);transition:all .2s;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.patient-card:hover,.patient-card.active{border-color:rgba(255,45,120,.3);background:rgba(255,45,120,.05);color:var(--pink);}
+.pc-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#fff;flex-shrink:0;}
+.pc-name{font-size:13px;font-weight:600;}
+
+/* PATIENT HEADER */
+.patient-header{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+.big-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:#fff;flex-shrink:0;}
+.ph-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px;}
+.ph-sub{font-size:13px;color:var(--muted);}
+.ph-stats{margin-left:auto;display:flex;gap:16px;}
+.ph-stat{text-align:center;}
+.ph-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;line-height:1;}
+.ph-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+
+/* TABS */
+.tab-bar{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px;margin-bottom:20px;overflow-x:auto;}
+.tab{padding:9px 18px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.tab.active{background:var(--pink);color:#fff;box-shadow:0 3px 12px rgba(255,45,120,.3);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead{background:rgba(255,45,120,.04);}
+th{padding:12px 14px;text-align:left;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;}
+td{padding:12px 14px;border-top:1px solid var(--border);vertical-align:middle;}
+tr:hover td{background:rgba(255,255,255,.015);}
+.risk-pill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;}
+.low{background:rgba(0,255,136,.1);color:var(--green);}
+.mod{background:rgba(255,107,53,.1);color:var(--orange);}
+.high{background:rgba(255,59,92,.1);color:var(--red);}
+.sev-pill{padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+
+/* VITALS TREND */
+.vitals-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.vs-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;}
+.vs-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;line-height:1;}
+.vs-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:3px;}
+
+/* PRESC CARD */
+.presc-item{background:var(--bg);border-radius:12px;padding:14px 16px;border-left:3px solid var(--pink);margin-bottom:10px;}
+.presc-med{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px;}
+.presc-detail{font-size:12px;color:var(--muted);margin-bottom:2px;}
+
+.empty{text-align:center;padding:36px;color:var(--muted);font-size:13px;}
+.watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;}
+.wm-dot{width:6px;height:6px;border-radius:50%;background:#a259ff;animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.6)}70%{box-shadow:0 0 0 8px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.6px;color:rgba(162,89,255,.45);}
+.wm-text b{color:rgba(162,89,255,.9);}
+@media(max-width:600px){.vitals-summary,.ph-stats{grid-template-columns:1fr 1fr;}}
+
+/* ── NEON GRID OVERLAY ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,245,255,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,255,0.025) 1px,transparent 1px);
+  background-size:60px 60px;}
+/* ── SCANLINE ── */
+body::after{content:'';position:fixed;top:-100%;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(0,245,255,0.3),transparent);
+  animation:scanDown 6s linear infinite;z-index:0;pointer-events:none;}
+@keyframes scanDown{0%{top:-2px}100%{top:100vh}}
+/* ── ORB GLOWS ── */
+.neon-orb1{position:fixed;width:600px;height:600px;top:-150px;right:-150px;
+  border-radius:50%;background:radial-gradient(circle,rgba(0,245,255,0.08),transparent 70%);
+  filter:blur(100px);pointer-events:none;z-index:0;}
+.neon-orb2{position:fixed;width:500px;height:500px;bottom:-150px;left:-150px;
+  border-radius:50%;background:radial-gradient(circle,rgba(162,89,255,0.08),transparent 70%);
+  filter:blur(100px);pointer-events:none;z-index:0;}
+/* ── NEON CARD GLOW ON HOVER ── */
+.section:hover,.card:hover,.vital-card:hover,.stat-card:hover{box-shadow:0 0 30px rgba(0,245,255,0.07);}
+/* ── NEON INPUT FOCUS ── */
+input:focus,select:focus,textarea:focus{
+  border-color:var(--cyan)!important;
+  box-shadow:0 0 0 3px rgba(0,245,255,0.12),0 0 20px rgba(0,245,255,0.08)!important;}
+/* ── NEON BUTTON GLOW ── */
+.btn-primary:hover{box-shadow:0 0 30px rgba(0,245,255,0.35),0 10px 28px rgba(0,245,255,0.35)!important;}
+/* ── NEON WATERMARK ENHANCED ── */
+.watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;}
+.wm-dot{width:7px;height:7px;border-radius:50%;background:#a259ff;box-shadow:0 0 8px rgba(162,89,255,0.8);animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.7)}70%{box-shadow:0 0 0 9px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.8px;color:rgba(162,89,255,0.5);text-shadow:0 0 8px rgba(162,89,255,0.3);}
+.wm-text b{color:rgba(162,89,255,0.95);text-shadow:0 0 10px rgba(162,89,255,0.7);}
+/* ── NEON SOS ── */
+#global-sos,#sos{box-shadow:0 0 30px rgba(255,59,92,0.6)!important;}
+/* ── NEON NAV LOGO TEXT ── */
+.nav-name span,.logo-name span{text-shadow:0 0 12px rgba(0,245,255,0.6);}
+.nav-name,.logo-name{text-shadow:0 0 16px rgba(0,245,255,0.2);}
+</style>
+</head>
+<body>
+<div class="neon-orb1"></div><div class="neon-orb2"></div>
+<div class="page">
+<nav>
+  <div class="nav-logo">
+    <div class="nav-icon"><img src="/static/img/logo.png" alt="Logo"/></div>
+    <div class="nav-name">Health<span>AI</span></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/doctor" class="nav-link">← Dashboard</a>
+    <a href="/doctor-analytics" class="nav-link">📈 Analytics</a>
+    <a href="/logout" class="nav-link" style="color:var(--red)">Logout</a>
+  </div>
+</nav>
+
+<div class="page-title">👥 Patient Medical Records</div>
+<p class="page-sub">Select a patient to view their full health history, prescriptions, and appointments.</p>
+
+<div class="sec-label">All Patients ({{ all_patients|length }})</div>
+<div class="patient-grid">
+  {% for p in all_patients %}
+  <a href="/patient-records?name={{ p[0]|urlencode }}" class="patient-card {% if patient_name==p[0] %}active{% endif %}">
+    <div class="pc-avatar">{{ p[0][0].upper() if p[0] else '?' }}</div>
+    <div class="pc-name">{{ p[0] }}</div>
+  </a>
+  {% else %}
+  <div style="grid-column:1/-1;color:var(--muted);font-size:13px;">No patients on record yet.</div>
+  {% endfor %}
+</div>
+
+{% if patient_name %}
+<!-- PATIENT HEADER -->
+<div class="patient-header">
+  <div class="big-avatar">{{ patient_name[0].upper() }}</div>
+  <div>
+    <div class="ph-name">{{ patient_name }}</div>
+    <div class="ph-sub">{{ records|length }} vitals records &nbsp;·&nbsp; {{ prescriptions|length }} prescriptions &nbsp;·&nbsp; {{ appointments|length }} appointments</div>
+  </div>
+  <div class="ph-stats">
+    {% if records %}
+    <div class="ph-stat">
+      <div class="ph-val" style="color:var(--{% if records[0][3]=='High Risk' %}red{% elif records[0][3]=='Moderate Risk' %}orange{% else %}green{% endif %})">{{ records[0][4] }}</div>
+      <div class="ph-lbl">Latest Score</div>
+    </div>
+    <div class="ph-stat">
+      <div class="ph-val" style="color:var(--red)">{{ records[0][0] }}</div>
+      <div class="ph-lbl">HR (bpm)</div>
+    </div>
+    <div class="ph-stat">
+      <div class="ph-val" style="color:var(--cyan)">{{ records[0][1] }}%</div>
+      <div class="ph-lbl">SpO₂</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- VITALS AVERAGE -->
+{% if records %}
+{% set avg_hr = (records|map(attribute=0)|list|sum / records|length)|round(0)|int %}
+{% set avg_spo2 = (records|map(attribute=1)|list|sum / records|length)|round(1) %}
+{% set avg_temp = (records|map(attribute=2)|list|sum / records|length)|round(1) %}
+{% set avg_score = (records|map(attribute=4)|list|sum / records|length)|round(0)|int %}
+<div class="vitals-summary">
+  <div class="vs-card"><div class="vs-val" style="color:var(--red)">{{ avg_hr }}</div><div class="vs-lbl">Avg Heart Rate</div></div>
+  <div class="vs-card"><div class="vs-val" style="color:var(--cyan)">{{ avg_spo2 }}%</div><div class="vs-lbl">Avg SpO₂</div></div>
+  <div class="vs-card"><div class="vs-val" style="color:var(--orange)">{{ avg_temp }}°C</div><div class="vs-lbl">Avg Temp</div></div>
+  <div class="vs-card"><div class="vs-val" style="color:var(--green)">{{ avg_score }}</div><div class="vs-lbl">Avg Score</div></div>
+</div>
+{% endif %}
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('vitals',this)">❤️ Vitals History</button>
+  <button class="tab" onclick="showTab('prescriptions',this)">💊 Prescriptions</button>
+  <button class="tab" onclick="showTab('appointments',this)">📅 Appointments</button>
+</div>
+
+<div id="vitals" class="tab-panel active">
+  {% if records %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Date</th><th>Heart Rate</th><th>SpO₂</th><th>Temp</th><th>Result</th><th>Score</th><th>Tips</th></tr></thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td style="color:var(--muted)">{{ loop.index }}</td>
+          <td style="font-size:11px;color:var(--muted)">{{ r[6][:16] if r[6] else '—' }}</td>
+          <td><strong>{{ r[0] }}</strong> <span style="font-size:10px;color:var(--muted)">bpm</span></td>
+          <td>{{ r[1] }}<span style="font-size:10px;color:var(--muted)">%</span></td>
+          <td>{{ r[2] }}<span style="font-size:10px;color:var(--muted)">°C</span></td>
+          <td><span class="risk-pill {% if r[3]=='High Risk' %}high{% elif r[3]=='Moderate Risk' %}mod{% else %}low{% endif %}">{{ r[3] }}</span></td>
+          <td>{{ r[4] }}</td>
+          <td style="font-size:11px;color:var(--muted);max-width:200px">{{ (r[5] or '').replace('|',', ')[:80] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty">No vitals recorded for this patient yet.</div>{% endif %}
+</div>
+
+<div id="prescriptions" class="tab-panel">
+  {% if prescriptions %}
+    {% for p in prescriptions %}
+    <div class="presc-item" style="border-left-color:{% if p[4]=='emergency' %}var(--red){% elif p[4]=='urgent' %}var(--orange){% else %}var(--pink){% endif %}">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+        <div class="presc-med">💊 {{ p[0] }}</div>
+        <span class="sev-pill" style="background:{% if p[4]=='emergency' %}rgba(255,59,92,.12){% elif p[4]=='urgent' %}rgba(255,107,53,.12){% else %}rgba(255,45,120,.1){% endif %};color:{% if p[4]=='emergency' %}var(--red){% elif p[4]=='urgent' %}var(--orange){% else %}var(--pink){% endif %}">{{ p[4]|capitalize }}</span>
+      </div>
+      <div class="presc-detail">Dosage: {{ p[1] or '—' }} &nbsp;·&nbsp; Duration: {{ p[2] or '—' }}</div>
+      {% if p[3] %}<div class="presc-detail" style="margin-top:4px">Notes: {{ p[3] }}</div>{% endif %}
+      <div style="font-size:10px;color:rgba(107,125,179,.5);margin-top:6px">Dr. {{ p[5] }} &nbsp;·&nbsp; {{ (p[6] or '')[:10] }}</div>
+    </div>
+    {% endfor %}
+  {% else %}<div class="empty">No prescriptions issued to this patient yet.</div>{% endif %}
+</div>
+
+<div id="appointments" class="tab-panel">
+  {% if appointments %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td style="font-weight:600">Dr. {{ a[0] }}</td>
+          <td>{{ a[1] }}</td>
+          <td>{{ a[2] }}</td>
+          <td>
+            {% if a[3]=='accepted' %}<span style="background:rgba(0,255,136,.1);color:var(--green);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">✓ Accepted</span>
+            {% elif a[3]=='rejected' %}<span style="background:rgba(255,59,92,.1);color:var(--red);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">✗ Rejected</span>
+            {% else %}<span style="background:rgba(255,107,53,.1);color:var(--orange);padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;">⏳ Pending</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty">No appointments found.</div>{% endif %}
+</div>
+{% endif %}
+
+</div>
+<div class="watermark"><div class="wm-dot"></div><div class="wm-text"><b>MADHAVAN</b> AI&DS</div></div>
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

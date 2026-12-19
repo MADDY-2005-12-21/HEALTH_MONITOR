@@ -7,20 +7,20 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root{--teal:#0ABFBC;--teal-dk:#089599;--navy:#0D1B2A;--card:#111f2e;--card2:#0d1a28;--border:rgba(10,191,188,0.14);--text:#E8F4F8;--muted:#6B8FA3;--green:#06D6A0;--red:#F87171;--orange:#FB923C;}
+    :root{--cyan:#00f5ff;--cyan-dk:#0099cc;--bg:#050810;--card:rgba(13,18,37,0.92);--card2:#0d1a28;--border:rgba(0,245,255,0.12);--text:#eef2ff;--muted:#6b7db3;--green:#00ff88;--red:#ff3b5c;--orange:#ff6b35;}
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-    body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);min-height:100vh;padding-bottom:80px;}
-    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(10,191,188,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(10,191,188,0.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,245,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
     .page{max-width:900px;margin:0 auto;padding:28px 20px;position:relative;z-index:1;}
     nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:10px;}
     .nav-logo{display:flex;align-items:center;gap:10px;}
-    .nav-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--teal),var(--green));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(10,191,188,0.35);}
+    .nav-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--cyan),var(--green));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(0,245,255,0.35);}
     .nav-name{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#fff;}
-    .nav-name span{color:var(--teal);}
-    .live-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--green);background:rgba(6,214,160,0.1);border:1px solid rgba(6,214,160,0.25);padding:5px 12px;border-radius:20px;font-weight:600;}
+    .nav-name span{color:var(--cyan);}
+    .live-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--green);background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.25);padding:5px 12px;border-radius:20px;font-weight:600;}
     .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.3s infinite;}
     @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-    .refresh-bar{height:2px;background:var(--teal);width:100%;transform-origin:left;animation:refBar 5s linear infinite;border-radius:2px;margin-bottom:24px;}
+    .refresh-bar{height:2px;background:var(--cyan);width:100%;transform-origin:left;animation:refBar 5s linear infinite;border-radius:2px;margin-bottom:24px;}
     @keyframes refBar{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
     .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
     .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
@@ -37,14 +37,14 @@
     .v-bar{height:4px;border-radius:2px;background:rgba(255,255,255,0.06);margin-top:12px;overflow:hidden;}
     .v-fill{height:100%;border-radius:2px;transition:width .6s ease,background .4s;}
     .risk-badge{display:inline-block;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:600;margin-top:6px;}
-    .risk-low{background:rgba(6,214,160,0.12);color:var(--green);}
-    .risk-mod{background:rgba(251,146,60,0.12);color:var(--orange);}
-    .risk-high{background:rgba(248,113,113,0.12);color:var(--red);}
+    .risk-low{background:rgba(0,255,136,0.12);color:var(--green);}
+    .risk-mod{background:rgba(255,107,53,0.12);color:var(--orange);}
+    .risk-high{background:rgba(255,59,92,0.12);color:var(--red);}
     #alertBanner{display:none;padding:14px 18px;border-radius:12px;font-size:14px;font-weight:600;margin-bottom:20px;align-items:center;gap:12px;animation:popIn .4s ease;}
     #alertBanner.show{display:flex;}
-    #alertBanner.sos{background:rgba(248,113,113,0.1);border:1.5px solid var(--red);color:#fca5a5;}
-    #alertBanner.mod{background:rgba(251,146,60,0.1);border:1.5px solid var(--orange);color:#fdba74;}
-    #alertBanner.ok{background:rgba(6,214,160,0.08);border:1.5px solid var(--green);color:#6ee7b7;}
+    #alertBanner.sos{background:rgba(255,59,92,0.1);border:1.5px solid var(--red);color:#fca5a5;}
+    #alertBanner.mod{background:rgba(255,107,53,0.1);border:1.5px solid var(--orange);color:#fdba74;}
+    #alertBanner.ok{background:rgba(0,255,136,0.08);border:1.5px solid var(--green);color:#6ee7b7;}
     @keyframes popIn{0%{transform:scale(.96);opacity:.5}60%{transform:scale(1.01)}100%{transform:scale(1);opacity:1}}
     .sos-dot{width:10px;height:10px;min-width:10px;border-radius:50%;background:var(--red);animation:sosPulse 1s infinite;}
     @keyframes sosPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
@@ -57,22 +57,22 @@
     #trendChart{max-height:180px;}
     #map{height:260px;border-radius:12px;margin-top:16px;overflow:hidden;}
     .tips-list{display:flex;flex-direction:column;gap:8px;}
-    .tip-item{padding:8px 12px;background:var(--navy);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.5;border-left:2px solid var(--teal);}
+    .tip-item{padding:8px 12px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.5;border-left:2px solid var(--cyan);}
     .bottom-nav{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;}
     .btn-nav{padding:10px 18px;background:transparent;border:1.5px solid var(--border);border-radius:10px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;transition:all 0.2s;display:inline-block;}
-    .btn-nav:hover{border-color:var(--teal);color:var(--teal);}
-    .btn-nav.danger{border-color:rgba(248,113,113,0.3);color:var(--red);}
+    .btn-nav:hover{border-color:var(--cyan);color:var(--cyan);}
+    .btn-nav.danger{border-color:rgba(255,59,92,0.3);color:var(--red);}
 
     /* ══ CHAT FAB ══ */
-    #chat-fab{position:fixed;bottom:28px;right:28px;width:56px;height:56px;background:linear-gradient(135deg,var(--teal),var(--teal-dk));border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(10,191,188,0.5);z-index:1001;transition:transform 0.25s,box-shadow 0.25s;}
-    #chat-fab:hover{transform:scale(1.1);box-shadow:0 10px 32px rgba(10,191,188,0.6);}
+    #chat-fab{position:fixed;bottom:28px;right:28px;width:56px;height:56px;background:linear-gradient(135deg,var(--cyan),var(--cyan-dk));border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,245,255,0.5);z-index:1001;transition:transform 0.25s,box-shadow 0.25s;}
+    #chat-fab:hover{transform:scale(1.1);box-shadow:0 10px 32px rgba(0,245,255,0.6);}
     #chat-fab svg{width:24px;height:24px;}
-    .fab-notif{position:absolute;top:-4px;right:-4px;width:18px;height:18px;background:var(--red);border-radius:50%;border:2px solid var(--navy);display:none;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;}
+    .fab-notif{position:absolute;top:-4px;right:-4px;width:18px;height:18px;background:var(--red);border-radius:50%;border:2px solid var(--bg);display:none;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;}
 
     /* ══ CHATBOX ══ */
     #chatbox{position:fixed;bottom:96px;right:28px;width:370px;background:var(--card);border-radius:22px;box-shadow:0 20px 70px rgba(0,0,0,0.7);display:flex;flex-direction:column;border:1px solid var(--border);z-index:1000;overflow:hidden;transform-origin:bottom right;transition:transform 0.35s cubic-bezier(0.16,1,0.3,1),opacity 0.3s;transform:scale(0.8) translateY(20px);opacity:0;pointer-events:none;max-height:600px;}
     #chatbox.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all;}
-    .chat-header{background:linear-gradient(135deg,#0d9b98,var(--teal));padding:18px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+    .chat-header{background:linear-gradient(135deg,#0d9b98,var(--cyan));padding:18px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
     .chat-avatar{width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid rgba(255,255,255,0.3);}
     .chat-header-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:#fff;margin-bottom:3px;}
     .chat-status{font-size:11px;color:rgba(255,255,255,0.75);display:flex;align-items:center;gap:5px;}
@@ -80,10 +80,10 @@
     .chat-close{margin-left:auto;background:rgba(255,255,255,0.15);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;flex-shrink:0;}
     .chat-close:hover{background:rgba(255,255,255,0.28);}
     /* vitals strip */
-    .vstrip{display:flex;background:var(--card2);border-bottom:1px solid var(--border);flex-shrink:0;}
+    .vstrip{display:flex;background:rgba(8,12,24,0.95);border-bottom:1px solid var(--border);flex-shrink:0;}
     .vs-item{flex:1;padding:9px 8px;text-align:center;border-right:1px solid var(--border);}
     .vs-item:last-child{border-right:none;}
-    .vs-val{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--teal);}
+    .vs-val{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--cyan);}
     .vs-key{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-top:1px;}
     /* messages */
     #chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;min-height:200px;max-height:320px;}
@@ -93,16 +93,16 @@
     @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
     .msg-row.user{flex-direction:row-reverse;}
     .msg-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;}
-    .msg-av.bot{background:linear-gradient(135deg,var(--teal),var(--teal-dk));}
+    .msg-av.bot{background:linear-gradient(135deg,var(--cyan),var(--cyan-dk));}
     .msg-av.usr{background:rgba(255,255,255,0.08);color:var(--muted);}
     .bubble-wrap{display:flex;flex-direction:column;max-width:78%;}
     .msg-row.user .bubble-wrap{align-items:flex-end;}
     .bubble{padding:11px 15px;border-radius:18px;font-size:13px;line-height:1.6;word-break:break-word;}
-    .msg-row.bot .bubble{background:var(--navy);color:var(--text);border-bottom-left-radius:4px;}
-    .msg-row.user .bubble{background:var(--teal);color:#fff;border-bottom-right-radius:4px;}
+    .msg-row.bot .bubble{background:var(--bg);color:var(--text);border-bottom-left-radius:4px;}
+    .msg-row.user .bubble{background:var(--cyan);color:#fff;border-bottom-right-radius:4px;}
     .msg-time{font-size:10px;color:var(--muted);margin-top:4px;padding:0 2px;}
     /* typing */
-    .typing-dots{display:flex;gap:4px;padding:13px 18px;background:var(--navy);border-radius:18px;border-bottom-left-radius:4px;width:fit-content;}
+    .typing-dots{display:flex;gap:4px;padding:13px 18px;background:var(--bg);border-radius:18px;border-bottom-left-radius:4px;width:fit-content;}
     .typing-dots span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tdot 1.2s infinite;}
     .typing-dots span:nth-child(2){animation-delay:.2s;}
     .typing-dots span:nth-child(3){animation-delay:.4s;}
@@ -110,22 +110,22 @@
     /* quick replies */
     #quickReplies{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border);flex-shrink:0;}
     .qr{padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
-    .qr:hover{border-color:var(--teal);color:var(--teal);background:rgba(10,191,188,0.06);}
+    .qr:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,245,255,0.06);}
     /* input */
     .chat-input-area{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--border);flex-shrink:0;}
-    #chat-input{flex:1;padding:11px 16px;background:var(--navy);border:1.5px solid var(--border);border-radius:26px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;}
-    #chat-input:focus{border-color:var(--teal);}
+    #chat-input{flex:1;padding:11px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:26px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;}
+    #chat-input:focus{border-color:var(--cyan);}
     #chat-input::placeholder{color:#2a4050;}
-    #chat-send{width:38px;height:38px;background:linear-gradient(135deg,var(--teal),var(--teal-dk));border:none;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 3px 10px rgba(10,191,188,0.35);}
-    #chat-send:hover:not(:disabled){transform:scale(1.1);box-shadow:0 5px 16px rgba(10,191,188,0.5);}
+    #chat-send{width:38px;height:38px;background:linear-gradient(135deg,var(--cyan),var(--cyan-dk));border:none;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 3px 10px rgba(0,245,255,0.35);}
+    #chat-send:hover:not(:disabled){transform:scale(1.1);box-shadow:0 5px 16px rgba(0,245,255,0.5);}
     #chat-send:disabled{opacity:0.45;cursor:not-allowed;}
 
     /* WATERMARK */
     .watermark{position:fixed;bottom:14px;left:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;user-select:none;}
-    .wm-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 1.4s ease-in-out infinite;}
-    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(10,191,188,0.5)}70%{box-shadow:0 0 0 8px rgba(10,191,188,0)}100%{box-shadow:0 0 0 0 rgba(10,191,188,0)}}
-    .wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.6px;color:rgba(10,191,188,0.5);}
-    .wm-text b{color:rgba(10,191,188,0.85);}
+    .wm-dot{width:6px;height:6px;border-radius:50%;background:#a259ff;animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.6)}70%{box-shadow:0 0 0 8px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.6px;color:rgba(162,89,255,.45);}
+.wm-text b{color:rgba(162,89,255,.9);}
     @media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr;}#chatbox{width:96vw;right:2vw;bottom:80px;}#chat-fab{right:16px;bottom:16px;}}
   </style>
 </head>
@@ -133,7 +133,7 @@
 <div class="page">
   <nav>
     <div class="nav-logo">
-      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div class="nav-icon" style="background:transparent;box-shadow:none;padding:2px;overflow:hidden;"><img src="/static/img/logo.png" alt="MADDY Logo" style="width:100%;height:100%;object-fit:contain;border-radius:8px;"/></div>
       <div class="nav-name">Health<span>AI</span></div>
     </div>
     <div style="display:flex;align-items:center;gap:12px;">
@@ -145,19 +145,41 @@
   <div id="alertBanner"><div class="sos-dot"></div><span id="alertText"></span></div>
 
   <div class="grid2" style="margin-bottom:20px;">
-    <div class="card"><div class="card-label">Patient</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;">{{ data.patient_name }}</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">📞 {{ data.patient_number }}</div><div style="font-size:13px;color:var(--muted);margin-top:3px;">📍 {{ data.patient_address }}</div></div>
-    <div class="card"><div class="card-label">Doctor</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;">{{ doctor[1] }}</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">📞 {{ doctor[2] }}</div><div style="font-size:13px;color:var(--muted);margin-top:3px;">📍 {{ doctor[3] }}</div></div>
-  </div>
+    <div class="card">
+        <div class="card-label">Patient</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;">
+            {{ data.patient_name }}
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px;">
+            📞 {{ data.patient_number }}
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">
+            📍 {{ data.patient_address }}
+        </div>
+    </div>
 
+    <div class="card">
+        <div class="card-label">Doctor</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;">
+            {{ doctor_name }}
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px;">
+            Assigned Doctor
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">
+            HealthAI
+        </div>
+    </div>
+</div>
   <div class="section-title">Live Vitals</div>
   <div class="grid3">
-    <div class="vital-card" id="hrCard"><div class="v-label">❤️ Heart Rate</div><div class="v-value" id="liveHR">{{ data.heart_rate }}</div><div class="v-unit">bpm · Normal: 60–100</div><div class="v-bar"><div class="v-fill" id="hrBar" style="width:60%;background:var(--teal)"></div></div></div>
-    <div class="vital-card" id="spo2Card"><div class="v-label">💧 SpO₂</div><div class="v-value" id="liveSPO2">{{ data.spo2 }}</div><div class="v-unit">% · Normal: ≥95%</div><div class="v-bar"><div class="v-fill" id="spo2Bar" style="width:90%;background:var(--teal)"></div></div></div>
-    <div class="vital-card" id="tempCard"><div class="v-label">🌡️ Temperature</div><div class="v-value" id="liveTemp">{{ data.temp }}</div><div class="v-unit">°C · Normal: ≤37.5°C</div><div class="v-bar"><div class="v-fill" id="tempBar" style="width:50%;background:var(--teal)"></div></div></div>
+    <div class="vital-card" id="hrCard"><div class="v-label">❤️ Heart Rate</div><div class="v-value" id="liveHR">{{ data.heart_rate }}</div><div class="v-unit">bpm · Normal: 60–100</div><div class="v-bar"><div class="v-fill" id="hrBar" style="width:60%;background:var(--cyan)"></div></div></div>
+    <div class="vital-card" id="spo2Card"><div class="v-label">💧 SpO₂</div><div class="v-value" id="liveSPO2">{{ data.spo2 }}</div><div class="v-unit">% · Normal: ≥95%</div><div class="v-bar"><div class="v-fill" id="spo2Bar" style="width:90%;background:var(--cyan)"></div></div></div>
+    <div class="vital-card" id="tempCard"><div class="v-label">🌡️ Temperature</div><div class="v-value" id="liveTemp">{{ data.temp }}</div><div class="v-unit">°C · Normal: ≤37.5°C</div><div class="v-bar"><div class="v-fill" id="tempBar" style="width:50%;background:var(--cyan)"></div></div></div>
   </div>
 
   <div class="grid2" style="margin-top:16px;">
-    <div class="card"><div class="card-label">Health Score</div><div class="score-wrap"><div class="score-ring"><svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/><circle id="scoreArc" cx="40" cy="40" r="32" fill="none" stroke="var(--teal)" stroke-width="8" stroke-dasharray="201" stroke-dashoffset="{{ (1 - score/100) * 201 }}" stroke-linecap="round"/></svg><div class="score-num" id="liveScore">{{ score }}</div></div><div><div style="font-size:13px;color:var(--muted);">out of 100</div><div id="liveRisk" class="risk-badge {% if result=='High Risk' %}risk-high{% elif result=='Moderate Risk' %}risk-mod{% else %}risk-low{% endif %}">{{ result }}</div></div></div></div>
+    <div class="card"><div class="card-label">Health Score</div><div class="score-wrap"><div class="score-ring"><svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/><circle id="scoreArc" cx="40" cy="40" r="32" fill="none" stroke="var(--cyan)" stroke-width="8" stroke-dasharray="201" stroke-dashoffset="{{ (1 - score/100) * 201 }}" stroke-linecap="round"/></svg><div class="score-num" id="liveScore">{{ score }}</div></div><div><div style="font-size:13px;color:var(--muted);">out of 100</div><div id="liveRisk" class="risk-badge {% if result=='High Risk' %}risk-high{% elif result=='Moderate Risk' %}risk-mod{% else %}risk-low{% endif %}">{{ result }}</div></div></div></div>
     <div class="card"><div class="card-label">Health Tips</div><div class="tips-list">{% for tip in tips %}<div class="tip-item">{{ tip }}</div>{% endfor %}</div></div>
   </div>
 
@@ -186,7 +208,7 @@
     <div class="chat-avatar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
     <div>
       <div class="chat-header-name">HealthAI Assistant</div>
-      <div class="chat-status"><span class="status-dot"></span>Online · Powered by Claude AI</div>
+      <div class="chat-status"><span class="status-dot"></span>Online · HealthAI Assistant</div>
     </div>
     <button class="chat-close" onclick="toggleChat()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
@@ -221,14 +243,27 @@
 let V={hr:{{data.heart_rate}},spo2:{{data.spo2}},temp:{{data.temp}},result:'{{result}}',score:{{score}},name:'{{data.patient_name}}'};
 
 // ── MAP ──
-var map=L.map('map').setView([{{p_lat}},{{p_lon}}],6);
+// Use geocoding to place markers by address/city; fall back to a default view
+var map=L.map('map').setView([20.5937,78.9629],5); // India default
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-L.marker([{{p_lat}},{{p_lon}}]).addTo(map).bindPopup('Patient: {{data.patient_name}}').openPopup();
-L.marker([{{d_lat}},{{d_lon}}]).addTo(map).bindPopup('Doctor: {{doctor[1]}}');
+
+// Geocode patient address and doctor name using Nominatim
+function geocodeAndMark(query, popupText, open){
+  fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(query))
+    .then(r=>r.json()).then(results=>{
+      if(results&&results.length>0){
+        const lat=parseFloat(results[0].lat),lon=parseFloat(results[0].lon);
+        const marker=L.marker([lat,lon]).addTo(map).bindPopup(popupText);
+        if(open){marker.openPopup();map.setView([lat,lon],10);}
+      }
+    }).catch(()=>{});
+}
+geocodeAndMark('{{data.patient_address}}','Patient: {{data.patient_name}}',true);
+geocodeAndMark('{{data.doctor_name}}','Doctor: {{data.doctor_name}}',false);
 
 // ── CHART ──
 const tCtx=document.getElementById('trendChart').getContext('2d');
-const tChart=new Chart(tCtx,{type:'line',data:{labels:[],datasets:[{label:'HR',data:[],borderColor:'#F87171',tension:.4,pointRadius:2,borderWidth:2,yAxisID:'y'},{label:'SpO2',data:[],borderColor:'#0ABFBC',tension:.4,pointRadius:2,borderWidth:2,yAxisID:'y'},{label:'Temp',data:[],borderColor:'#FB923C',tension:.4,pointRadius:2,borderWidth:2,yAxisID:'y2'}]},options:{responsive:true,animation:{duration:400},plugins:{legend:{labels:{color:'#6B8FA3',font:{size:11},boxWidth:10}}},scales:{x:{ticks:{color:'#6B8FA3',font:{size:10},maxTicksLimit:6},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#6B8FA3',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'},position:'left'},y2:{ticks:{color:'#FB923C',font:{size:10}},grid:{display:false},position:'right'}}}});
+const tChart=new Chart(tCtx,{type:'line',data:{labels:[],datasets:[{label:'HR',data:[],borderColor:'#ff3b5c',tension:.4,pointRadius:2,borderWidth:2,yAxisID:'y'},{label:'SpO2',data:[],borderColor:'#00f5ff',tension:.4,pointRadius:2,borderWidth:2,yAxisID:'y'},{label:'Temp',data:[],borderColor:'#ff6b35',tension:.4,pointRadius:2,borderWidth:2,yAxisID:'y2'}]},options:{responsive:true,animation:{duration:400},plugins:{legend:{labels:{color:'#6B8FA3',font:{size:11},boxWidth:10}}},scales:{x:{ticks:{color:'#6B8FA3',font:{size:10},maxTicksLimit:6},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#6B8FA3',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'},position:'left'},y2:{ticks:{color:'#ff6b35',font:{size:10}},grid:{display:false},position:'right'}}}});
 const hrH=[],spo2H=[],tempH=[],lblH=[];
 
 function playBeep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,.3,.6].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='square';o.frequency.value=880;g.gain.setValueAtTime(.2,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d+.25);o.start(c.currentTime+d);o.stop(c.currentTime+d+.25);});}catch(e){}}
@@ -264,7 +299,7 @@ function fetchLive(){
 function upd(vId,bId,dV,rV,mn,mx,isDanger){
   document.getElementById(vId).textContent=dV;
   const pct=Math.min(100,Math.max(0,((rV-mn)/(mx-mn))*100));
-  const bar=document.getElementById(bId);bar.style.width=pct+'%';bar.style.background=isDanger?'#F87171':'#0ABFBC';
+  const bar=document.getElementById(bId);bar.style.width=pct+'%';bar.style.background=isDanger?'#ff3b5c':'#00f5ff';
   document.getElementById(vId).closest('.vital-card').classList.toggle('danger',isDanger);
 }
 fetchLive();
@@ -275,7 +310,7 @@ fetchLive();
 let chatOpen=false,isTyping=false,history=[];
 
 function getSystem(){
-  return `You are HealthAI, a smart, warm and medically-informed AI health assistant built into a real-time patient monitoring app. You are powered by Claude AI by Anthropic.
+  return `You are HealthAI, a smart, warm and medically-informed AI health assistant built into a real-time patient monitoring app. You are a smart AI health assistant built into HealthAI, a real-time patient monitoring platform.
 
 PATIENT LIVE VITALS RIGHT NOW:
 • Name: ${V.name}
@@ -303,7 +338,7 @@ function toggleChat(){
   document.getElementById('ico-chat').style.display=chatOpen?'none':'block';
   document.getElementById('ico-close').style.display=chatOpen?'block':'none';
   if(chatOpen&&history.length===0){
-    setTimeout(()=>botMsg(`Hi ${V.name}! I'm your HealthAI assistant powered by Claude AI. Your vitals right now: HR ${Math.round(V.hr)} bpm, SpO₂ ${Math.round(V.spo2)}%, Temp ${Number(V.temp).toFixed(1)}°C — risk level is ${V.result}. Ask me anything about your health!`),350);
+    setTimeout(()=>botMsg(`Hi ${V.name}! I'm your HealthAI assistant your personal health assistant. Your vitals right now: HR ${Math.round(V.hr)} bpm, SpO₂ ${Math.round(V.spo2)}%, Temp ${Number(V.temp).toFixed(1)}°C — risk level is ${V.result}. Ask me anything about your health!`),350);
   }
 }
 
@@ -319,14 +354,14 @@ async function sendMsg(){
   const typRow=showTyping();
   try{
     const msgs=[...history,{role:'user',content:msg}];
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
+    const res=await fetch('/ai-chat',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,system:getSystem(),messages:msgs})
+      body:JSON.stringify({system:getSystem(),messages:msgs})
     });
     const data=await res.json();
     typRow.remove();
-    const reply=data.content?.[0]?.text||'Sorry, I could not get a response.';
+    const reply=data.reply||'Sorry, I could not get a response.';
     botMsg(reply);
     history.push({role:'user',content:msg},{role:'assistant',content:reply});
     if(history.length>24)history=history.slice(-24);

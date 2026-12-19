@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HealthAI — AI-Powered Health Monitoring</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#080c18;--card:rgba(13,18,37,0.9);--border:rgba(255,255,255,0.07);--text:#eef2ff;--muted:#6b7db3;--cyan:#00f5ff;--pink:#ff2d78;--purple:#a259ff;--green:#00ff88;--red:#ff3b5c;--orange:#ff6b35;--yellow:#ffe600;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* NAV */
+.navbar{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:calc(100% - 40px);max-width:1100px;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(8,12,24,0.85);backdrop-filter:blur(20px);border:1px solid rgba(0,245,255,0.1);border-radius:20px;}
+.nav-logo{display:flex;align-items:center;gap:12px;}
+.nav-icon{width:40px;height:40px;background:linear-gradient(135deg,#00f5ff,#0066ff);border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(0,245,255,0.35);}
+.nav-name{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;}
+.nav-name span{color:var(--cyan);}
+.nav-links{display:flex;align-items:center;gap:8px;}
+.nav-link{padding:8px 18px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid transparent;transition:all .2s;}
+.nav-link.ghost{color:var(--muted);}
+.nav-link.ghost:hover{border-color:var(--border);color:var(--text);}
+.nav-link.cta{background:linear-gradient(135deg,var(--cyan),#0066ff);color:#000;box-shadow:0 4px 16px rgba(0,245,255,.3);}
+.nav-link.cta:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(0,245,255,.45);}
+.nav-link.sos{color:var(--red);border-color:rgba(255,59,92,.25);background:rgba(255,59,92,.07);}
+.nav-link.sos:hover{background:rgba(255,59,92,.15);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 20px 80px;position:relative;z-index:1;}
+.hero-inner{max-width:820px;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;padding:7px 20px;background:rgba(0,245,255,.07);border:1px solid rgba(0,245,255,.2);border-radius:20px;color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.6px;margin-bottom:28px;animation:fadeUp .6s ease both;}
+.hero-h1{font-family:'Syne',sans-serif;font-size:clamp(38px,7vw,78px);font-weight:800;line-height:1.04;letter-spacing:-2px;margin-bottom:24px;animation:fadeUp .6s .08s ease both;}
+.hero-h1 em{font-style:normal;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-h1 b{background:linear-gradient(135deg,var(--pink),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:800;}
+.hero-sub{font-size:18px;color:var(--muted);line-height:1.75;max-width:580px;margin:0 auto 44px;animation:fadeUp .6s .16s ease both;}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:64px;animation:fadeUp .6s .22s ease both;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:12px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:all .25s;letter-spacing:.3px;}
+.btn-cyan{background:linear-gradient(135deg,var(--cyan),#0066ff);color:#000;box-shadow:0 6px 24px rgba(0,245,255,.35);}
+.btn-cyan:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(0,245,255,.55);}
+.btn-ghost{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);color:var(--text);}
+.btn-ghost:hover{border-color:rgba(0,245,255,.3);color:var(--cyan);}
+.btn-red{background:linear-gradient(135deg,var(--red),var(--pink));color:#fff;box-shadow:0 6px 24px rgba(255,59,92,.3);}
+.btn-red:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(255,59,92,.5);}
+
+/* ECG live strip */
+.ecg-strip{width:100%;max-width:640px;margin:0 auto;height:60px;position:relative;overflow:hidden;opacity:.25;animation:fadeUp .6s .3s ease both;}
+.ecg-svg{width:200%;animation:ecgScroll 3s linear infinite;}
+@keyframes ecgScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* STATS */
+.stats-section{padding:80px 20px;position:relative;z-index:1;}
+.stats-wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px 24px;text-align:center;transition:transform .25s,border-color .25s;}
+.stat-card:hover{transform:translateY(-4px);border-color:rgba(0,245,255,.2);}
+.stat-icon{font-size:32px;margin-bottom:14px;}
+.stat-val{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;margin-bottom:6px;}
+.stat-label{font-size:13px;color:var(--muted);font-weight:500;}
+
+/* FEATURES */
+.features-section{padding:80px 20px;position:relative;z-index:1;}
+.section-header{text-align:center;margin-bottom:56px;}
+.section-tag{display:inline-block;padding:5px 16px;background:rgba(162,89,255,.1);border:1px solid rgba(162,89,255,.25);border-radius:20px;color:var(--purple);font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:14px;}
+.section-h2{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1px;margin-bottom:12px;}
+.section-sub{color:var(--muted);font-size:15px;max-width:520px;margin:0 auto;line-height:1.7;}
+.features-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 24px;transition:transform .25s,border-color .25s,box-shadow .25s;position:relative;overflow:hidden;}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .3s;}
+.feat-card:hover{transform:translateY(-5px);}
+.feat-card:hover::before{opacity:1;}
+.feat-card.c1:hover{border-color:rgba(0,245,255,.25);box-shadow:0 12px 40px rgba(0,245,255,.1);}
+.feat-card.c1::before{background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.feat-card.c2:hover{border-color:rgba(255,45,120,.25);box-shadow:0 12px 40px rgba(255,45,120,.1);}
+.feat-card.c2::before{background:linear-gradient(90deg,transparent,var(--pink),transparent);}
+.feat-card.c3:hover{border-color:rgba(162,89,255,.25);box-shadow:0 12px 40px rgba(162,89,255,.1);}
+.feat-card.c3::before{background:linear-gradient(90deg,transparent,var(--purple),transparent);}
+.feat-card.c4:hover{border-color:rgba(0,255,136,.25);box-shadow:0 12px 40px rgba(0,255,136,.1);}
+.feat-card.c4::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
+.feat-card.c5:hover{border-color:rgba(255,107,53,.25);box-shadow:0 12px 40px rgba(255,107,53,.1);}
+.feat-card.c5::before{background:linear-gradient(90deg,transparent,var(--orange),transparent);}
+.feat-card.c6:hover{border-color:rgba(255,59,92,.25);box-shadow:0 12px 40px rgba(255,59,92,.1);}
+.feat-card.c6::before{background:linear-gradient(90deg,transparent,var(--red),transparent);}
+.feat-icon-wrap{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:18px;}
+.feat-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:10px;}
+.feat-desc{font-size:13px;color:var(--muted);line-height:1.7;}
+
+/* HOW IT WORKS */
+.how-section{padding:80px 20px;position:relative;z-index:1;}
+.steps-row{max-width:900px;margin:0 auto;display:flex;gap:0;position:relative;}
+.steps-row::before{content:'';position:absolute;top:28px;left:28px;right:28px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));opacity:.3;}
+.step{flex:1;text-align:center;padding:0 20px;position:relative;}
+.step-num{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin:0 auto 18px;border:2px solid var(--border);background:var(--bg);}
+.step-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:8px;}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* EMERGENCY BANNER */
+.ems-banner{max-width:1100px;margin:0 auto 80px;padding:0 20px;position:relative;z-index:1;}
+.ems-inner{background:linear-gradient(135deg,rgba(255,59,92,.12),rgba(255,45,120,.08));border:1px solid rgba(255,59,92,.25);border-radius:24px;padding:40px 48px;display:flex;align-items:center;gap:32px;flex-wrap:wrap;}
+.ems-icon{font-size:56px;flex-shrink:0;animation:sosPulse 2s infinite;}
+@keyframes sosPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,59,92,0))}50%{filter:drop-shadow(0 0 16px rgba(255,59,92,.6))}}
+.ems-text h3{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:8px;}
+.ems-text p{color:var(--muted);font-size:14px;line-height:1.7;max-width:480px;}
+.ems-btn{margin-left:auto;padding:14px 32px;background:linear-gradient(135deg,var(--red),var(--pink));border:none;border-radius:12px;color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;box-shadow:0 6px 24px rgba(255,59,92,.35);transition:all .25s;white-space:nowrap;}
+.ems-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(255,59,92,.55);}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:40px 20px;text-align:center;color:var(--muted);font-size:13px;position:relative;z-index:1;}
+footer .footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin-bottom:12px;}
+footer .footer-logo span{color:var(--cyan);}
+
+/* WATERMARK + SOS */
+#global-sos{position:fixed;bottom:100px;left:20px;z-index:9998;width:52px;height:52px;background:linear-gradient(135deg,#ff3b5c,#ff2d78);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(255,59,92,.5);animation:sosPulse2 2s infinite;text-decoration:none;}
+#global-sos span{font-size:10px;font-weight:900;color:#fff;font-family:'Syne',sans-serif;}
+@keyframes sosPulse2{0%,100%{box-shadow:0 4px 20px rgba(255,59,92,.5)}50%{box-shadow:0 4px 30px rgba(255,59,92,.9),0 0 0 8px rgba(255,59,92,.12)}}
+.watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;}
+.wm-dot{width:6px;height:6px;border-radius:50%;background:#a259ff;animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.6)}70%{box-shadow:0 0 0 8px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.6px;color:rgba(162,89,255,.45);}
+.wm-text b{color:rgba(162,89,255,.9);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.anim{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.anim.visible{opacity:1;transform:translateY(0);}
+@media(max-width:768px){.stats-wrap,.features-grid{grid-template-columns:1fr 1fr;}.steps-row{flex-direction:column;gap:24px;}.steps-row::before{display:none;}.ems-inner{flex-direction:column;padding:28px 24px;}.ems-btn{margin-left:0;}.navbar{padding:10px 16px;}.nav-links .nav-link.ghost{display:none;}}
+@media(max-width:480px){.stats-wrap,.features-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- NAV -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-icon" style="background:transparent;box-shadow:none;padding:2px;overflow:hidden;"><img src="/static/img/logo.png" alt="Logo" style="width:100%;height:100%;object-fit:contain;border-radius:8px;"/></div>
+    <div class="nav-name">Health<span>AI</span></div>
+  </div>
+  <div class="nav-links">
+    <a href="#features" class="nav-link ghost">Features</a>
+    <a href="#how" class="nav-link ghost">How It Works</a>
+    <a href="/emergency-guide" class="nav-link sos">🚨 Emergency</a>
+    <a href="/" class="nav-link ghost">Login</a>
+    <a href="/register" class="nav-link cta">Get Started →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">⚡ AI-Powered · Real-Time · Secure</div>
+    <h1 class="hero-h1">Your Health.<br/><em>Monitored.</em> Your Life.<br/><b>Protected.</b></h1>
+    <p class="hero-sub">Real-time vitals tracking, AI risk assessment, doctor messaging, and emergency rescue — all in one platform designed for modern India.</p>
+    <div class="hero-btns">
+      <a href="/register" class="btn btn-cyan">🚀 Get Started Free</a>
+      <a href="/" class="btn btn-ghost">Sign In →</a>
+      <a href="/emergency-guide" class="btn btn-red">🚨 Emergency Guide</a>
+    </div>
+    <div class="ecg-strip">
+      <svg class="ecg-svg" viewBox="0 0 800 60" fill="none">
+        <polyline points="0,30 60,30 80,30 90,6 100,54 110,30 120,30 160,30 170,3 180,57 190,30 400,30" stroke="#00f5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="400,30 460,30 480,30 490,6 500,54 510,30 520,30 560,30 570,3 580,57 590,30 800,30" stroke="#00f5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="stats-wrap">
+    <div class="stat-card anim"><div class="stat-icon">❤️</div><div class="stat-val" style="color:#ff3b5c">99.2%</div><div class="stat-label">Vitals Accuracy</div></div>
+    <div class="stat-card anim"><div class="stat-icon">⚡</div><div class="stat-val" style="color:#00f5ff">&lt;1s</div><div class="stat-label">AI Response Time</div></div>
+    <div class="stat-card anim"><div class="stat-icon">🏥</div><div class="stat-val" style="color:#a259ff">11</div><div class="stat-label">Emergency Guides</div></div>
+    <div class="stat-card anim"><div class="stat-icon">🔒</div><div class="stat-val" style="color:#00ff88">100%</div><div class="stat-label">Data Encrypted</div></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-header">
+    <div class="section-tag">FEATURES</div>
+    <h2 class="section-h2">Everything You Need</h2>
+    <p class="section-sub">A complete health monitoring ecosystem built for patients and doctors alike.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card c1 anim">
+      <div class="feat-icon-wrap" style="background:rgba(0,245,255,.1)">⚡</div>
+      <div class="feat-title">Real-Time Vitals</div>
+      <div class="feat-desc">Monitor heart rate, SpO₂, and temperature with live AI-powered risk scoring and instant alerts.</div>
+    </div>
+    <div class="feat-card c2 anim">
+      <div class="feat-icon-wrap" style="background:rgba(255,45,120,.1)">💬</div>
+      <div class="feat-title">Doctor Chat</div>
+      <div class="feat-desc">WhatsApp-style real-time messaging between patients and doctors with typing indicators and emoji support.</div>
+    </div>
+    <div class="feat-card c3 anim">
+      <div class="feat-icon-wrap" style="background:rgba(162,89,255,.1)">🤖</div>
+      <div class="feat-title">AI Health Assistant</div>
+      <div class="feat-desc">Powered by Claude AI — ask health questions, get personalized tips, and understand your vitals instantly.</div>
+    </div>
+    <div class="feat-card c4 anim">
+      <div class="feat-icon-wrap" style="background:rgba(0,255,136,.1)">📅</div>
+      <div class="feat-title">Appointments</div>
+      <div class="feat-desc">Book doctor appointments with date/time selection. Doctors accept or reject with real-time status badges.</div>
+    </div>
+    <div class="feat-card c5 anim">
+      <div class="feat-icon-wrap" style="background:rgba(255,107,53,.1)">📈</div>
+      <div class="feat-title">Health Analytics</div>
+      <div class="feat-desc">Interactive charts tracking your vitals over time with trend analysis and health score progress bars.</div>
+    </div>
+    <div class="feat-card c6 anim">
+      <div class="feat-icon-wrap" style="background:rgba(255,59,92,.1)">🚨</div>
+      <div class="feat-title">Emergency Rescue Guide</div>
+      <div class="feat-desc">11 life-saving guides for Heart Attack, CPR, Snake Bite and more — with voice read-aloud and symptom search.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="section-header">
+    <div class="section-tag">HOW IT WORKS</div>
+    <h2 class="section-h2">Up & Running in 3 Steps</h2>
+  </div>
+  <div class="steps-row">
+    <div class="step anim">
+      <div class="step-num" style="border-color:rgba(0,245,255,.4);color:var(--cyan)">1</div>
+      <div class="step-title">Create Account</div>
+      <div class="step-desc">Register as a patient or doctor in under 30 seconds. No personal info required to start.</div>
+    </div>
+    <div class="step anim">
+      <div class="step-num" style="border-color:rgba(162,89,255,.4);color:var(--purple)">2</div>
+      <div class="step-title">Enter Your Vitals</div>
+      <div class="step-desc">Input heart rate, SpO₂ and temperature. AI instantly calculates your risk level and health score.</div>
+    </div>
+    <div class="step anim">
+      <div class="step-num" style="border-color:rgba(0,255,136,.4);color:var(--green)">3</div>
+      <div class="step-title">Connect With Doctor</div>
+      <div class="step-desc">Chat with your doctor, book appointments, receive prescriptions — all in one place.</div>
+    </div>
+  </div>
+</section>
+
+<!-- EMERGENCY BANNER -->
+<div class="ems-banner">
+  <div class="ems-inner anim">
+    <div class="ems-icon">🚨</div>
+    <div class="ems-text">
+      <h3>Emergency? Don't Panic. Act Fast.</h3>
+      <p>Our Emergency Rescue Guide has step-by-step first aid for 11 critical situations — Heart Attack, CPR, Snake Bite, Burns and more. Available without login. Voice read-aloud included.</p>
+    </div>
+    <a href="/emergency-guide" class="ems-btn">Open Rescue Guide →</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Health<span>AI</span></div>
+  <p>Built with ❤️ · AI-Powered Health Monitoring · MADHAVAN AI&DS</p>
+  <div style="margin-top:16px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+    <a href="/" style="color:var(--muted);text-decoration:none;font-size:12px;">Login</a>
+    <a href="/register" style="color:var(--muted);text-decoration:none;font-size:12px;">Register</a>
+    <a href="/emergency-guide" style="color:var(--red);text-decoration:none;font-size:12px;">🚨 Emergency</a>
+  </div>
+</footer>
+
+<a href="/emergency-guide" id="global-sos"><span>SOS</span></a>
+<div class="watermark"><div class="wm-dot"></div><div class="wm-text"><b>MADHAVAN</b> AI&DS</div></div>
+
+<script>
+(function(){const c=document.getElementById('bg'),ctx=c.getContext('2d');let W,H,pts=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}rs();window.addEventListener('resize',rs);const cols=['rgba(0,245,255,','rgba(255,45,120,','rgba(162,89,255,','rgba(0,255,136,'];for(let i=0;i<100;i++)pts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.3,a:Math.random()*.45+.08,col:cols[Math.floor(Math.random()*cols.length)]});(function draw(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.col+p.a+')';ctx.fill();});for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<140){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(0,245,255,${0.035*(1-d/140)})`;ctx.lineWidth=.5;ctx.stroke();}}requestAnimationFrame(draw);})();})();
+// Scroll animations
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.15});
+document.querySelectorAll('.anim').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HealthAI — Health Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#080c18;--card:rgba(13,18,37,0.92);--border:rgba(255,255,255,0.07);--text:#eef2ff;--muted:#6b7db3;--cyan:#ff6b35;--pink:#ff2d78;--purple:#a259ff;--green:#00ff88;--red:#ff3b5c;--orange:#ff6b35;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.page{max-width:900px;margin:0 auto;padding:28px 20px 80px;position:relative;z-index:1;}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:rgba(8,12,24,.85);backdrop-filter:blur(20px);border:1px solid rgba(255,107,53,.1);border-radius:20px;margin-bottom:32px;flex-wrap:wrap;gap:10px;position:sticky;top:12px;z-index:100;}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.nav-icon{width:40px;height:40px;background:linear-gradient(135deg,#ff6b35,#0066ff);border-radius:12px;display:flex;align-items:center;justify-content:center;}
+.nav-name{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;}
+.nav-name span{color:var(--cyan);}
+.nav-link{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border:1px solid transparent;transition:all .2s;}
+.nav-link:hover{border-color:rgba(255,107,53,.2);color:var(--cyan);}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px;animation:fadeUp .5s ease;}
+.page-header h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;}
+.header-btns{display:flex;gap:10px;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:12px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;text-decoration:none;transition:all .25s;}
+.btn-cyan{background:linear-gradient(135deg,var(--cyan),#0066ff);color:#000;box-shadow:0 4px 16px rgba(255,107,53,.3);}
+.btn-cyan:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,53,.45);}
+.btn-ghost{background:rgba(255,255,255,.05);border:1.5px solid var(--border);color:var(--text);}
+.btn-ghost:hover{border-color:rgba(255,107,53,.25);color:var(--cyan);}
+.btn-green{background:linear-gradient(135deg,var(--green),#00b8d4);color:#000;box-shadow:0 4px 16px rgba(0,255,136,.25);}
+.btn-green:hover{transform:translateY(-2px);}
+
+/* REPORT CARD */
+.report-wrap{background:var(--card);border:1px solid var(--border);border-radius:24px;overflow:hidden;animation:fadeUp .5s .06s ease both;}
+
+/* REPORT HEADER (printable branding) */
+.report-top{padding:32px 36px;background:linear-gradient(135deg,rgba(255,107,53,.07),rgba(162,89,255,.05));border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.report-brand{display:flex;align-items:center;gap:12px;}
+.report-brand-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--cyan),#0066ff);border-radius:14px;display:flex;align-items:center;justify-content:center;}
+.report-brand-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+.report-brand-name span{color:var(--cyan);}
+.report-meta{text-align:right;}
+.report-meta .report-id{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--cyan);}
+.report-meta .report-date{font-size:12px;color:var(--muted);margin-top:3px;}
+.report-body{padding:32px 36px;}
+
+/* PATIENT + DOCTOR INFO */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;}
+.info-box{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.info-box-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:13px;}
+.info-row .label{color:var(--muted);}
+.info-row .val{font-weight:600;}
+
+/* RISK BADGE */
+.risk-section{display:flex;gap:16px;margin-bottom:28px;flex-wrap:wrap;}
+.risk-box{flex:1;min-width:140px;background:rgba(0,0,0,.25);border-radius:14px;padding:20px;text-align:center;border:2px solid transparent;}
+.risk-box.low{border-color:rgba(0,255,136,.3);background:rgba(0,255,136,.05);}
+.risk-box.mod{border-color:rgba(255,107,53,.3);background:rgba(255,107,53,.05);}
+.risk-box.high{border-color:rgba(255,59,92,.3);background:rgba(255,59,92,.05);}
+.risk-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-top:6px;}
+.risk-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:3px;}
+.score-circle{width:80px;height:80px;margin:0 auto 10px;position:relative;}
+.score-circle svg{transform:rotate(-90deg);}
+.score-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+
+/* VITALS TABLE */
+.vitals-table{width:100%;border-collapse:collapse;margin-bottom:28px;font-size:13px;}
+.vitals-table thead{background:rgba(255,107,53,.05);}
+.vitals-table th{padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);}
+.vitals-table td{padding:12px 16px;border-top:1px solid rgba(255,255,255,.04);vertical-align:middle;}
+.status-pill{display:inline-block;padding:2px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+.normal{background:rgba(0,255,136,.1);color:#00ff88;}
+.warning{background:rgba(255,107,53,.1);color:#ff6b35;}
+.critical{background:rgba(255,59,92,.1);color:#ff3b5c;}
+.bar-wrap{width:80px;height:5px;border-radius:3px;background:rgba(255,255,255,.06);display:inline-block;vertical-align:middle;overflow:hidden;margin-left:8px;}
+.bar-fill{height:100%;border-radius:3px;}
+
+/* CHART SECTION */
+.section-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.1px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px;}
+.chart-box{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:14px;padding:16px;}
+.chart-box h4{font-size:12px;color:var(--muted);font-family:'Syne',sans-serif;font-weight:600;margin-bottom:12px;}
+canvas{max-height:140px;}
+
+/* TIPS */
+.tips-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px;}
+.tip-card{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:12px;color:var(--muted);line-height:1.6;}
+.tip-icon{font-size:20px;display:block;margin-bottom:7px;}
+.tip-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+
+/* DISCLAIMER */
+.disclaimer{background:rgba(255,230,0,.05);border:1px solid rgba(255,230,0,.15);border-radius:12px;padding:14px 18px;font-size:12px;color:rgba(107,125,179,.8);line-height:1.7;margin-bottom:28px;}
+.disclaimer strong{color:var(--yellow);}
+
+/* SIGNATURE */
+.sig-row{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;border-top:1px solid var(--border);padding-top:24px;}
+.sig-box{text-align:center;}
+.sig-line{width:160px;height:1px;background:var(--border);margin:0 auto 6px;}
+.sig-label{font-size:11px;color:var(--muted);}
+
+/* PRINT */
+@media print{
+  body{background:#fff!important;color:#000!important;}
+  canvas#bg,nav,.header-btns,#global-sos,.watermark{display:none!important;}
+  .report-wrap{border:1px solid #ddd!important;background:#fff!important;box-shadow:none!important;}
+  .report-top{background:#f8f9ff!important;}
+  :root{--card:#fff;--border:#e5e7eb;--text:#111;--muted:#6b7280;--bg:#fff;}
+}
+
+#global-sos{position:fixed;bottom:100px;left:20px;z-index:9998;width:52px;height:52px;background:linear-gradient(135deg,#ff3b5c,#ff2d78);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(255,59,92,.5);animation:sp 2s infinite;text-decoration:none;}
+#global-sos span{font-size:10px;font-weight:900;color:#fff;font-family:'Syne',sans-serif;}
+@keyframes sp{0%,100%{box-shadow:0 4px 20px rgba(255,59,92,.5)}50%{box-shadow:0 4px 30px rgba(255,59,92,.9),0 0 0 8px rgba(255,59,92,.12)}}
+.watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;}
+.wm-dot{width:6px;height:6px;border-radius:50%;background:#a259ff;animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.6)}70%{box-shadow:0 0 0 8px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.6px;color:rgba(162,89,255,.45);}
+.wm-text b{color:rgba(162,89,255,.9);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){.info-grid,.chart-grid,.tips-grid{grid-template-columns:1fr;}.risk-section{flex-direction:column;}.report-body{padding:20px;}.report-top{padding:20px;}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="page">
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-icon" style="background:transparent;box-shadow:none;padding:2px;overflow:hidden;"><img src="/static/img/logo.png" alt="Logo" style="width:100%;height:100%;object-fit:contain;border-radius:8px;"/></div>
+    <div class="nav-name">Health<span>AI</span></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/patient" class="nav-link">← Dashboard</a>
+    <a href="/history" class="nav-link">History</a>
+    <a href="/analytics" class="nav-link">Analytics</a>
+    <a href="/logout" class="nav-link" style="color:var(--red)">Logout</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>📋 Health Report</h1>
+  <div class="header-btns">
+    <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
+    <button class="btn btn-green" onclick="exportPDF()">📄 Export PDF</button>
+    <button class="btn btn-cyan" onclick="shareReport()">🔗 Share</button>
+  </div>
+</div>
+
+<div class="report-wrap">
+  <!-- REPORT HEADER -->
+  <div class="report-top">
+    <div class="report-brand">
+      <div class="report-brand-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+      <div>
+        <div class="report-brand-name">Health<span>AI</span></div>
+        <div style="font-size:11px;color:var(--muted)">AI-Powered Health Report</div>
+      </div>
+    </div>
+    <div class="report-meta">
+      <div class="report-id" id="reportId">RPT-#000000</div>
+      <div class="report-date" id="reportDate"></div>
+    </div>
+  </div>
+
+  <div class="report-body">
+    <!-- PATIENT + DOCTOR -->
+    <div class="section-title">Patient & Doctor Information</div>
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="info-box-title">👤 Patient Details</div>
+        <div class="info-row"><span class="label">Name</span><span class="val" id="rPatient">—</span></div>
+        <div class="info-row"><span class="label">Phone</span><span class="val" id="rPhone">—</span></div>
+        <div class="info-row"><span class="label">Location</span><span class="val" id="rCity">—</span></div>
+        <div class="info-row"><span class="label">Report Date</span><span class="val" id="rDate2">—</span></div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">🩺 Doctor Details</div>
+        <div class="info-row"><span class="label">Assigned Doctor</span><span class="val" id="rDoctor">—</span></div>
+        <div class="info-row"><span class="label">Platform</span><span class="val">HealthAI</span></div>
+        <div class="info-row"><span class="label">Report Type</span><span class="val">Vitals Assessment</span></div>
+        <div class="info-row"><span class="label">Generated By</span><span class="val" style="color:var(--cyan)">AI Engine v2</span></div>
+      </div>
+    </div>
+
+    <!-- RISK + SCORE -->
+    <div class="section-title">Risk Assessment Summary</div>
+    <div class="risk-section">
+      <div class="risk-box" id="riskBox">
+        <div class="score-circle">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+            <circle cx="40" cy="40" r="34" fill="none" stroke="url(#scoreGrad)" stroke-width="8" stroke-linecap="round" id="scoreArc" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+            <defs><linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00ff88"/><stop offset="100%" stop-color="#ff6b35"/></linearGradient></defs>
+          </svg>
+          <div class="score-num" id="scoreCircle">—</div>
+        </div>
+        <div class="risk-val" id="riskLabel">—</div>
+        <div class="risk-label">Health Score / Risk</div>
+      </div>
+      <div style="flex:2;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:12px;padding:14px 18px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Assessment</div>
+          <div style="font-size:14px;font-weight:600;" id="rAssessment">Loading vitals assessment…</div>
+        </div>
+        <div style="background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:12px;padding:14px 18px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Status Indicators</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;" id="statusIndicators"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VITALS TABLE -->
+    <div class="section-title">Vital Signs Measurement</div>
+    <table class="vitals-table">
+      <thead><tr><th>Vital Sign</th><th>Measured Value</th><th>Normal Range</th><th>Status</th><th>Visual</th></tr></thead>
+      <tbody id="vitalsTableBody"></tbody>
+    </table>
+
+    <!-- CHARTS -->
+    <div class="section-title">Trend Analysis</div>
+    <div class="chart-grid">
+      <div class="chart-box"><h4>❤️ Heart Rate Trend</h4><canvas id="hrChart"></canvas></div>
+      <div class="chart-box"><h4>💧 SpO₂ Trend</h4><canvas id="spo2Chart"></canvas></div>
+      <div class="chart-box"><h4>🌡️ Temperature Trend</h4><canvas id="tempChart"></canvas></div>
+      <div class="chart-box"><h4>⭐ Health Score Trend</h4><canvas id="scoreChart"></canvas></div>
+    </div>
+
+    <!-- HEALTH TIPS -->
+    <div class="section-title">Personalized Recommendations</div>
+    <div class="tips-grid" id="tipsGrid"></div>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+      <strong>⚠️ Medical Disclaimer:</strong> This report is generated by HealthAI's rule-based AI engine for informational purposes only. It is <strong>not a substitute for professional medical advice, diagnosis, or treatment</strong>. Always consult a qualified healthcare provider for medical decisions. In case of emergency, call <strong>108</strong> immediately.
+    </div>
+
+    <!-- SIGNATURE -->
+    <div class="sig-row">
+      <div class="sig-box">
+        <div class="sig-line"></div>
+        <div class="sig-label">Patient Signature</div>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--muted);">
+        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--cyan);">HealthAI</div>
+        <div>AI-Powered Health Monitoring</div>
+        <div style="margin-top:4px;">MADHAVAN AI&DS</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-line"></div>
+        <div class="sig-label">Doctor Signature</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<a href="/emergency-guide" id="global-sos"><span>SOS</span></a>
+<div class="watermark"><div class="wm-dot"></div><div class="wm-text"><b>MADHAVAN</b> AI&DS</div></div>
+
+<script>
+(function(){const c=document.getElementById('bg'),ctx=c.getContext('2d');let W,H,pts=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}rs();window.addEventListener('resize',rs);const cols=['rgba(255,107,53,','rgba(162,89,255,','rgba(0,255,136,'];for(let i=0;i<60;i++)pts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2,r:Math.random()*1.1+.3,a:Math.random()*.3+.06,col:cols[Math.floor(Math.random()*cols.length)]});(function draw(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.col+p.a+')';ctx.fill();});requestAnimationFrame(draw);})();})();
+
+// Report ID + date
+const now = new Date();
+document.getElementById('reportId').textContent = 'RPT-' + Math.floor(Math.random()*900000+100000);
+const ds = now.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.getElementById('reportDate').textContent = ds;
+document.getElementById('rDate2').textContent = now.toLocaleDateString('en-IN');
+
+// Load data from URL params or live
+const params = new URLSearchParams(window.location.search);
+const hr   = parseFloat(params.get('hr')   || 78);
+const spo2 = parseFloat(params.get('spo2') || 97);
+const temp = parseFloat(params.get('temp') || 37.1);
+const score= parseInt(params.get('score')  || 82);
+const risk = params.get('risk') || 'Low Risk';
+const pname= params.get('patient') || '{{ session.user if session else "Patient" }}';
+const dname= params.get('doctor')  || 'Dr. Assigned';
+
+// Fill info
+document.getElementById('rPatient').textContent = pname;
+document.getElementById('rDoctor').textContent = dname;
+document.getElementById('rPhone').textContent = localStorage.getItem('hai-phone') || '—';
+document.getElementById('rCity').textContent = localStorage.getItem('hai-city') || 'Thanjavur, Tamil Nadu';
+
+// Risk box
+const riskBox = document.getElementById('riskBox');
+const riskColors = {'Low Risk':['low','#00ff88'],'Moderate Risk':['mod','#ff6b35'],'High Risk':['high','#ff3b5c']};
+const [cls,col] = riskColors[risk] || ['low','#00ff88'];
+riskBox.className = 'risk-box ' + cls;
+document.getElementById('scoreCircle').textContent = score;
+document.getElementById('riskLabel').textContent = risk;
+document.getElementById('riskLabel').style.color = col;
+
+// Animate score arc
+setTimeout(()=>{
+  const circ = 213.6;
+  document.getElementById('scoreArc').style.transition = 'stroke-dashoffset 1.2s ease';
+  document.getElementById('scoreArc').style.strokeDashoffset = circ - (score/100)*circ;
+},200);
+
+// Assessment text
+const assessments = {
+  'Low Risk': 'All vital signs are within normal ranges. Patient appears healthy. Continue regular monitoring.',
+  'Moderate Risk': 'Some vital signs are slightly outside normal ranges. Monitor closely and consult doctor if symptoms persist.',
+  'High Risk': 'One or more vital signs are critically abnormal. Immediate medical consultation is strongly recommended.'
+};
+document.getElementById('rAssessment').textContent = assessments[risk] || assessments['Low Risk'];
+
+// Status indicators
+const indicators = [
+  {label:'Heart Rate', ok: hr>=60&&hr<=100, val:hr+' bpm'},
+  {label:'SpO₂', ok: spo2>=95, val:spo2+'%'},
+  {label:'Temperature', ok: temp<=37.5, val:temp+'°C'},
+  {label:'Overall', ok: score>=70, val:score+'/100'},
+];
+document.getElementById('statusIndicators').innerHTML = indicators.map(ind=>
+  `<span style="padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;background:${ind.ok?'rgba(0,255,136,.1)':'rgba(255,59,92,.1)'};color:${ind.ok?'#00ff88':'#ff3b5c'};border:1px solid ${ind.ok?'rgba(0,255,136,.25)':'rgba(255,59,92,.25)'};">${ind.ok?'✓':'⚠'} ${ind.label}: ${ind.val}</span>`
+).join('');
+
+// Vitals table
+const vitalsRows = [
+  {name:'Heart Rate', icon:'❤️', val:hr, unit:'bpm', min:60, max:100, normal:'60–100 bpm',
+   status: hr<50||hr>120?'critical': hr<60||hr>100?'warning':'normal'},
+  {name:'SpO₂ (Oxygen)', icon:'💧', val:spo2, unit:'%', min:95, max:100, normal:'≥ 95%',
+   status: spo2<90?'critical': spo2<95?'warning':'normal'},
+  {name:'Body Temperature', icon:'🌡️', val:temp, unit:'°C', min:36, max:37.5, normal:'36.0–37.5°C',
+   status: temp>39||temp<35?'critical': temp>37.5||temp<36?'warning':'normal'},
+  {name:'Health Score', icon:'⭐', val:score, unit:'/100', min:70, max:100, normal:'70–100',
+   status: score<40?'critical': score<70?'warning':'normal'},
+];
+const statusMap = {normal:['normal','Normal'],warning:['warning','Watch'],critical:['critical','Critical']};
+document.getElementById('vitalsTableBody').innerHTML = vitalsRows.map(v=>{
+  const [sc,sl] = statusMap[v.status];
+  const pct = Math.min(100, Math.max(0, ((v.val-v.min)/(v.max-v.min))*100));
+  const barCol = sc==='normal'?'#00ff88': sc==='warning'?'#ff6b35':'#ff3b5c';
+  return `<tr>
+    <td><span style="margin-right:6px">${v.icon}</span>${v.name}</td>
+    <td style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px">${v.val}<span style="font-size:11px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400"> ${v.unit}</span></td>
+    <td style="color:var(--muted)">${v.normal}</td>
+    <td><span class="status-pill ${sc}">${sl}</span></td>
+    <td><span class="bar-wrap"><span class="bar-fill" style="width:${pct}%;background:${barCol}"></span></span></td>
+  </tr>`;
+}).join('');
+
+// Generate fake trend data
+function trend(base, amp, n=8){ return Array.from({length:n},(_,i)=>+(base+amp*(Math.sin(i/1.5)+.5*(Math.random()-.5))).toFixed(1)); }
+const labels = Array.from({length:8},(_,i)=>`R${i+1}`);
+const gc='rgba(255,255,255,0.04)';const tc='#6b7db3';
+const base={type:'line',options:{responsive:true,animation:{duration:800},plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:9}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:9}},grid:{color:gc}}}}};
+function mk(id,data,color){new Chart(document.getElementById(id),{...base,data:{labels,datasets:[{data,borderColor:color,backgroundColor:color+'18',fill:true,tension:.4,pointRadius:3,pointBackgroundColor:color,borderWidth:2}]}});}
+mk('hrChart',trend(hr,12),'#ff3b5c');
+mk('spo2Chart',trend(spo2,2),'#ff6b35');
+mk('tempChart',trend(temp,.4),'#ff6b35');
+mk('scoreChart',trend(score,8),'#00ff88');
+
+// Tips
+const tips = [
+  {icon:'💧',title:'Stay Hydrated',desc:'Drink 8–10 glasses of water daily to maintain healthy blood viscosity.'},
+  {icon:'🏃',title:'Exercise Daily',desc:'30 minutes of moderate exercise improves cardiovascular health significantly.'},
+  {icon:'😴',title:'Quality Sleep',desc:'7–9 hours of sleep allows your body to repair and maintain healthy vitals.'},
+  {icon:'🥗',title:'Balanced Diet',desc:'Include fruits, vegetables, lean proteins, and whole grains in every meal.'},
+  {icon:'🧘',title:'Manage Stress',desc:'Chronic stress raises heart rate and blood pressure. Practice mindfulness.'},
+  {icon:'🩺',title:'Regular Check-ups',desc:'Schedule health check-ups every 3–6 months to track long-term trends.'},
+];
+document.getElementById('tipsGrid').innerHTML = tips.map(t=>`
+  <div class="tip-card">
+    <span class="tip-icon">${t.icon}</span>
+    <div class="tip-title">${t.title}</div>
+    ${t.desc}
+  </div>`).join('');
+
+function exportPDF(){ window.print(); }
+function shareReport(){
+  const url = window.location.href;
+  navigator.clipboard.writeText(url).then(()=>{
+    const b=document.querySelector('.btn-cyan[onclick="shareReport()"]');
+    b.textContent='✓ Link Copied!';
+    setTimeout(()=>b.innerHTML='🔗 Share',2000);
+  }).catch(()=>alert('Report URL: '+url));
+}
+</script>
+</body>
+</html>

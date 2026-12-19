@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HealthAI — Medicine Reminders</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#02040d;--card:rgba(6,10,24,0.94);--border:rgba(0,245,255,0.18);--text:#e8f4ff;--muted:#5a7a9a;--cyan:#00f5ff;--purple:#a259ff;--green:#00ff88;--red:#ff3b5c;--orange:#ff6b35;--yellow:#ffe600;--pink:#ff2d78;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(0,245,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.025) 1px,transparent 1px);background-size:44px 44px;}
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);animation:scanMove 8s linear infinite;}
+@keyframes scanMove{from{background-position:0 0}to{background-position:0 100px}}
+canvas#neonBg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.page{max-width:900px;margin:0 auto;padding:28px 20px 90px;position:relative;z-index:2;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:rgba(2,4,13,0.92);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:18px;margin-bottom:32px;flex-wrap:wrap;gap:10px;box-shadow:0 0 20px rgba(0,245,255,0.07),inset 0 1px 0 rgba(0,245,255,0.08);position:sticky;top:12px;z-index:100;}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.nav-icon{width:40px;height:40px;border-radius:10px;overflow:hidden;border:1px solid rgba(0,245,255,0.2);box-shadow:0 0 12px rgba(0,245,255,0.2);}
+.nav-icon img{width:100%;height:100%;object-fit:cover;}
+.nav-name{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;}
+.nav-name span{color:var(--cyan);text-shadow:0 0 10px rgba(0,245,255,0.6);}
+.nav-link{padding:7px 15px;border-radius:8px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border:1px solid transparent;transition:all .25s;}
+.nav-link:hover{border-color:rgba(0,245,255,0.3);color:var(--cyan);box-shadow:0 0 10px rgba(0,245,255,0.15);text-shadow:0 0 8px rgba(0,245,255,0.5);}
+.nav-link.danger{color:rgba(255,59,92,.7);}
+.nav-link.danger:hover{border-color:rgba(255,59,92,.3);color:var(--red);}
+.page-title{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;letter-spacing:-.5px;margin-bottom:5px;color:var(--text);}
+.page-title span{color:var(--cyan);text-shadow:0 0 12px rgba(0,245,255,0.5);}
+.page-sub{font-size:14px;color:var(--muted);margin-bottom:26px;}
+.sec-label{font-size:10px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:14px;display:flex;align-items:center;gap:10px;text-shadow:0 0 8px rgba(0,245,255,0.4);}
+.sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(0,245,255,0.3),transparent);}
+
+/* NOTIF BANNER */
+.notif-banner{background:rgba(255,230,0,0.04);border:1px solid rgba(255,230,0,0.25);border-radius:14px;padding:14px 18px;margin-bottom:20px;display:none;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 0 16px rgba(255,230,0,0.08);}
+.notif-banner p{font-size:13px;color:var(--muted);flex:1;}
+.notif-btn{padding:8px 18px;background:linear-gradient(135deg,rgba(255,230,0,0.15),rgba(255,107,53,0.15));border:1.5px solid var(--yellow);border-radius:8px;color:var(--yellow);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;text-shadow:0 0 8px rgba(255,230,0,0.5);box-shadow:0 0 14px rgba(255,230,0,0.2);}
+
+/* CLOCK */
+.clock-widget{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px 28px;margin-bottom:22px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;box-shadow:0 0 30px rgba(0,245,255,0.08),inset 0 0 40px rgba(0,245,255,0.03);position:relative;overflow:hidden;}
+.clock-widget::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,245,255,0.5),transparent);}
+.clock-time{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;color:var(--cyan);letter-spacing:-3px;line-height:1;text-shadow:0 0 20px rgba(0,245,255,0.7),0 0 40px rgba(0,245,255,0.3);}
+.clock-secs{font-family:'Syne',sans-serif;font-size:22px;color:rgba(0,245,255,0.35);text-shadow:0 0 10px rgba(0,245,255,0.2);}
+.clock-meta{flex:1;}
+.clock-date{font-size:14px;color:var(--text);font-weight:500;}
+.clock-day{font-size:12px;color:var(--muted);margin-top:3px;}
+.next-dose-box{background:rgba(255,230,0,0.05);border:1px solid rgba(255,230,0,0.2);border-radius:14px;padding:14px 20px;text-align:center;min-width:150px;box-shadow:0 0 16px rgba(255,230,0,0.08);}
+.nd-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;}
+.nd-time{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--yellow);text-shadow:0 0 12px rgba(255,230,0,0.6);}
+.nd-med{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;position:relative;overflow:hidden;transition:all .3s;}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--sc,var(--cyan)),transparent);opacity:.5;}
+.stat-card:hover{box-shadow:0 0 20px rgba(0,245,255,0.1);}
+.stat-num{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;line-height:1;}
+.stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-top:5px;}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.dose-item{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--card);border:1px solid rgba(0,245,255,0.1);border-radius:14px;cursor:pointer;transition:all .25s;user-select:none;position:relative;overflow:hidden;}
+.dose-item::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,245,255,0.2),transparent);}
+.dose-item:hover{border-color:rgba(0,245,255,0.3);box-shadow:0 0 16px rgba(0,245,255,0.08);}
+.dose-item.taken{opacity:.45;}
+.dose-item.overdue{border-color:rgba(255,59,92,0.3);box-shadow:0 0 12px rgba(255,59,92,0.08);}
+.dose-item.upcoming{border-left:2px solid var(--cyan);box-shadow:inset 2px 0 12px rgba(0,245,255,0.08);}
+.di-time{min-width:58px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.cyc{color:var(--cyan);text-shadow:0 0 8px rgba(0,245,255,0.5);}
+.red{color:var(--red);text-shadow:0 0 8px rgba(255,59,92,0.5);}
+.mt{color:var(--muted);}
+.di-dot{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.di-body{flex:1;}
+.di-name{font-size:14px;font-weight:600;margin-bottom:2px;}
+.di-meta{font-size:12px;color:var(--muted);}
+.di-pill{padding:3px 12px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;}
+.check-circle{width:32px;height:32px;border-radius:50%;border:1.5px solid rgba(0,245,255,0.2);background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .25s;flex-shrink:0;}
+.check-circle:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 12px rgba(0,255,136,0.3);}
+.check-circle.done{background:rgba(0,255,136,0.08);border-color:var(--green);color:var(--green);box-shadow:0 0 12px rgba(0,255,136,0.25);}
+.empty-msg{text-align:center;padding:36px;color:var(--muted);font-size:13px;}
+
+/* ADD FORM */
+.add-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:28px;position:relative;overflow:hidden;box-shadow:0 0 24px rgba(0,245,255,0.06);}
+.add-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,245,255,0.5),transparent);}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.nfield label{display:block;font-size:10px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.9px;margin-bottom:7px;text-shadow:0 0 8px rgba(0,245,255,0.3);}
+.nfield input,.nfield select{width:100%;padding:11px 14px;background:rgba(0,245,255,0.03);border:1.5px solid rgba(0,245,255,0.15);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:all .25s;}
+.nfield input:focus,.nfield select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,245,255,0.1),0 0 16px rgba(0,245,255,0.12);background:rgba(0,245,255,0.05);}
+.nfield input::placeholder{color:rgba(90,122,154,0.4);}
+.nfield select option{background:#060a18;}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;}
+.c-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .25s;}
+.c-dot.sel{border-color:#fff;transform:scale(1.2);box-shadow:0 0 10px currentColor;}
+.btn-add{padding:13px 28px;background:linear-gradient(135deg,rgba(0,245,255,0.12),rgba(162,89,255,0.12));border:1.5px solid var(--cyan);border-radius:11px;color:var(--cyan);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 0 16px rgba(0,245,255,0.2),inset 0 0 16px rgba(0,245,255,0.04);text-shadow:0 0 8px rgba(0,245,255,0.6);margin-top:4px;}
+.btn-add:hover{box-shadow:0 0 28px rgba(0,245,255,0.4);transform:translateY(-2px);}
+
+/* MED CARDS */
+.meds-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;}
+.med-card{background:var(--card);border:1px solid rgba(0,245,255,0.1);border-radius:14px;padding:18px;position:relative;overflow:hidden;transition:all .3s;}
+.med-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--acc,var(--cyan));box-shadow:0 0 12px var(--acc,var(--cyan));}
+.med-card:hover{box-shadow:0 0 20px rgba(0,245,255,0.08);}
+.mc-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.mc-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.mc-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;}
+.mc-dose{font-size:12px;color:var(--muted);}
+.mc-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.tc{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(0,245,255,0.07);color:var(--cyan);border:1px solid rgba(0,245,255,0.15);text-shadow:0 0 6px rgba(0,245,255,0.3);}
+.mc-foot{display:flex;align-items:center;justify-content:space-between;}
+.mc-dur{font-size:11px;color:var(--muted);}
+.del-btn{background:transparent;border:1px solid rgba(255,59,92,0.25);border-radius:7px;color:var(--red);padding:3px 10px;font-size:11px;cursor:pointer;transition:all .2s;}
+.del-btn:hover{background:rgba(255,59,92,0.08);box-shadow:0 0 8px rgba(255,59,92,0.2);}
+
+/* SOS + WATERMARK */
+#sos{position:fixed;bottom:110px;left:20px;z-index:9998;width:54px;height:54px;background:linear-gradient(135deg,#ff3b5c,#ff2d78);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;animation:sosPulse 2s infinite;}
+#sos span{font-size:10px;font-weight:900;color:#fff;font-family:'Syne',sans-serif;letter-spacing:.5px;}
+@keyframes sosPulse{0%,100%{box-shadow:0 0 20px rgba(255,59,92,.6),0 0 40px rgba(255,59,92,.2);}50%{box-shadow:0 0 30px rgba(255,59,92,.9),0 0 60px rgba(255,59,92,.4),0 0 0 10px rgba(255,59,92,.1);}}
+.watermark{position:fixed;bottom:16px;right:20px;display:flex;align-items:center;gap:8px;z-index:9999;pointer-events:none;user-select:none;}
+.wm-dot{width:7px;height:7px;border-radius:50%;background:#a259ff;box-shadow:0 0 8px rgba(162,89,255,.8);animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 4px 0 rgba(162,89,255,.8);}70%{box-shadow:0 0 4px 10px rgba(162,89,255,0);}100%{box-shadow:0 0 4px 0 rgba(162,89,255,0);}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.8px;color:rgba(162,89,255,.5);}
+.wm-text b{color:rgba(162,89,255,.95);text-shadow:0 0 10px rgba(162,89,255,.7);}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(2,4,13,.97);padding:12px 24px;border-radius:12px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none;border:1px solid transparent;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.fg2,.fg3,.meds-grid,.stats-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<canvas id="neonBg"></canvas>
+<div class="page">
+<nav>
+  <div class="nav-logo">
+    <div class="nav-icon"><img src="/static/img/logo.png" alt="Logo"/></div>
+    <div class="nav-name">Health<span>AI</span></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/patient" class="nav-link">← Dashboard</a>
+    <a href="/symptom-checker" class="nav-link">🔍 Symptoms</a>
+    <a href="/chat-page" class="nav-link">💬 Chat</a>
+    <a href="/logout" class="nav-link danger">Logout</a>
+  </div>
+</nav>
+
+<div class="page-title">💊 Medicine <span>Reminders</span></div>
+<p class="page-sub">Set up your daily doses and never miss a medication.</p>
+
+<div class="notif-banner" id="notifBanner">
+  <span style="font-size:22px">🔔</span>
+  <p>Enable browser notifications to get real-time alerts even when this tab is in the background.</p>
+  <button class="notif-btn" onclick="askNotif()">Enable Alerts</button>
+</div>
+
+<div class="clock-widget">
+  <div><span class="clock-time" id="ct">--:--</span><span class="clock-secs" id="cs">:--</span></div>
+  <div class="clock-meta">
+    <div class="clock-date" id="cd">Loading…</div>
+    <div class="clock-day" id="cdw"></div>
+  </div>
+  <div class="next-dose-box">
+    <div class="nd-label">Next Dose</div>
+    <div class="nd-time" id="ndT">—</div>
+    <div class="nd-med" id="ndM">Nothing scheduled</div>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card" style="--sc:var(--green)"><div class="stat-num" style="color:var(--green);text-shadow:0 0 14px rgba(0,255,136,.5)" id="sTaken">0</div><div class="stat-lbl">Taken Today</div></div>
+  <div class="stat-card" style="--sc:var(--red)"><div class="stat-num" style="color:var(--red);text-shadow:0 0 14px rgba(255,59,92,.5)" id="sMissed">0</div><div class="stat-lbl">Missed Today</div></div>
+  <div class="stat-card" style="--sc:var(--cyan)"><div class="stat-num" style="color:var(--cyan);text-shadow:0 0 14px rgba(0,245,255,.5)" id="sPending">0</div><div class="stat-lbl">Upcoming</div></div>
+  <div class="stat-card" style="--sc:var(--purple)"><div class="stat-num" style="color:var(--purple);text-shadow:0 0 14px rgba(162,89,255,.5)" id="sTotal">0</div><div class="stat-lbl">Active Meds</div></div>
+</div>
+
+<div class="sec-label">Today's Schedule</div>
+<div class="timeline" id="timeline"></div>
+
+<div class="add-card">
+  <div class="sec-label" style="margin-bottom:18px">Add Medicine</div>
+  <div class="fg2">
+    <div class="nfield"><label>Medicine Name</label><input type="text" id="fName" placeholder="e.g. Metformin 500mg"/></div>
+    <div class="nfield"><label>Dosage</label><input type="text" id="fDose" placeholder="e.g. 1 tablet"/></div>
+  </div>
+  <div class="fg3">
+    <div class="nfield"><label>Frequency</label>
+      <select id="fFreq" onchange="buildTimes()">
+        <option value="1">Once daily</option><option value="2">Twice daily</option>
+        <option value="3">Three times daily</option><option value="4">Four times daily</option>
+      </select>
+    </div>
+    <div class="nfield"><label>Duration</label>
+      <select id="fDur">
+        <option>7 days</option><option>14 days</option><option>30 days</option>
+        <option>60 days</option><option>Ongoing</option>
+      </select>
+    </div>
+    <div class="nfield"><label>Take With</label>
+      <select id="fFood"><option>Before food</option><option>After food</option><option>With food</option><option>Any time</option></select>
+    </div>
+  </div>
+  <div id="timeFields" class="fg3" style="margin-bottom:14px"></div>
+  <div class="nfield"><label>Colour Tag</label>
+    <div class="color-row">
+      <div class="c-dot sel" style="background:#00f5ff" data-c="#00f5ff" onclick="pickColor(this)"></div>
+      <div class="c-dot" style="background:#a259ff" data-c="#a259ff" onclick="pickColor(this)"></div>
+      <div class="c-dot" style="background:#ff2d78" data-c="#ff2d78" onclick="pickColor(this)"></div>
+      <div class="c-dot" style="background:#00ff88" data-c="#00ff88" onclick="pickColor(this)"></div>
+      <div class="c-dot" style="background:#ff6b35" data-c="#ff6b35" onclick="pickColor(this)"></div>
+      <div class="c-dot" style="background:#ffe600" data-c="#ffe600" onclick="pickColor(this)"></div>
+    </div>
+  </div>
+  <button class="btn-add" onclick="addMed()">⚡ Add Reminder</button>
+</div>
+
+<div class="sec-label">Active Medicines</div>
+<div class="meds-grid" id="medsGrid"></div>
+</div>
+
+<a href="/emergency-guide" id="sos"><span>SOS</span></a>
+<div class="watermark"><div class="wm-dot"></div><div class="wm-text"><b>MADHAVAN</b> AI&DS</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── NEON PARTICLE BG ── */
+(function(){
+  const c=document.getElementById('neonBg'),ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  rs();window.addEventListener('resize',rs);
+  const cols=['rgba(0,245,255,','rgba(162,89,255,','rgba(0,255,136,'];
+  for(let i=0;i<70;i++) pts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.2+.3,a:Math.random()*.35+.08,col:cols[Math.floor(Math.random()*cols.length)]});
+  (function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.col+p.a+')';ctx.fill();});
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* ── APP LOGIC ── */
+const SK='hai_meds_v2',todayKey=()=>'hai_log_'+new Date().toISOString().slice(0,10);
+let meds=JSON.parse(localStorage.getItem(SK)||'[]');
+let dayLog=JSON.parse(localStorage.getItem(todayKey())||'{}');
+let selColor='#00f5ff',fired={};
+const DT=['08:00','13:00','18:00','22:00'];
+function saveMeds(){localStorage.setItem(SK,JSON.stringify(meds));}
+function saveLog(){localStorage.setItem(todayKey(),JSON.stringify(dayLog));}
+
+function tick(){
+  const n=new Date(),hh=String(n.getHours()).padStart(2,'0'),mm=String(n.getMinutes()).padStart(2,'0'),ss=String(n.getSeconds()).padStart(2,'0');
+  document.getElementById('ct').textContent=hh+':'+mm;
+  document.getElementById('cs').textContent=':'+ss;
+  document.getElementById('cd').textContent=n.toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('cdw').textContent=n.toLocaleDateString('en-IN',{weekday:'long'});
+  checkAlarms(hh+':'+mm);
+  nextDose(n.getHours()*60+n.getMinutes());
+}
+setInterval(tick,1000);tick();
+
+function checkAlarms(hhmm){
+  meds.forEach(m=>m.times.forEach(t=>{
+    const k=m.id+'_'+t+'_'+new Date().toISOString().slice(0,10);
+    if(t===hhmm&&!fired[k]&&dayLog[m.id+'_'+t]!=='taken'){
+      fired[k]=1;
+      if(Notification.permission==='granted') new Notification('💊 Time for '+m.name,{body:m.dose+' — '+m.food,icon:'/static/img/logo.png'});
+      toast('⏰ Time for '+m.name+' — '+m.dose,'cyan');render();
+    }
+  }));
+}
+function nextDose(nowMin){
+  let best=null,bestMed=null;
+  meds.forEach(m=>m.times.forEach(t=>{const[h,mn]=t.split(':').map(Number),tm=h*60+mn;if(tm>nowMin&&(!best||tm<best)){best=tm;bestMed={t,name:m.name};}}));
+  document.getElementById('ndT').textContent=bestMed?bestMed.t:'—';
+  document.getElementById('ndM').textContent=bestMed?bestMed.name:'All done today';
+}
+function askNotif(){Notification.requestPermission().then(p=>{if(p==='granted'){document.getElementById('notifBanner').style.display='none';toast('✅ Notifications enabled!','green');}});}
+if(Notification.permission==='default')document.getElementById('notifBanner').style.display='flex';
+function buildTimes(){
+  const n=parseInt(document.getElementById('fFreq').value);
+  let h='';for(let i=0;i<n;i++) h+=`<div class="nfield"><label>Dose ${i+1}</label><input type="time" id="ft${i}" value="${DT[i]}"/></div>`;
+  document.getElementById('timeFields').innerHTML=h;
+}
+buildTimes();
+function pickColor(el){document.querySelectorAll('.c-dot').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');selColor=el.dataset.c;}
+function addMed(){
+  const name=document.getElementById('fName').value.trim(),dose=document.getElementById('fDose').value.trim();
+  if(!name){toast('Enter a medicine name','red');return;}
+  const n=parseInt(document.getElementById('fFreq').value),times=[];
+  for(let i=0;i<n;i++){const el=document.getElementById('ft'+i);if(el)times.push(el.value);}
+  if(!times.length){toast('Set at least one time','red');return;}
+  meds.push({id:Date.now()+'',name,dose,times:times.slice().sort(),dur:document.getElementById('fDur').value,food:document.getElementById('fFood').value,color:selColor});
+  saveMeds();render();document.getElementById('fName').value='';document.getElementById('fDose').value='';
+  toast('💊 Reminder added!','green');
+}
+function delMed(id){if(!confirm('Remove this medicine?'))return;meds=meds.filter(m=>m.id!==id);saveMeds();render();}
+function toggleDose(medId,time){
+  const k=medId+'_'+time;dayLog[k]=dayLog[k]==='taken'?undefined:'taken';saveLog();render();
+}
+function render(){
+  const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
+  const doses=[];
+  meds.forEach(m=>m.times.forEach(t=>{
+    const[h,mn]=t.split(':').map(Number),tm=h*60+mn,k=m.id+'_'+t;
+    doses.push({m,t,tm,k,st:dayLog[k]==='taken'?'taken':tm<nowMin?'overdue':'upcoming'});
+  }));
+  doses.sort((a,b)=>a.tm-b.tm);
+  let taken=0,missed=0,pending=0;
+  doses.forEach(d=>{if(d.st==='taken')taken++;else if(d.st==='overdue')missed++;else pending++;});
+  document.getElementById('sTaken').textContent=taken;
+  document.getElementById('sMissed').textContent=missed;
+  document.getElementById('sPending').textContent=pending;
+  document.getElementById('sTotal').textContent=meds.length;
+  const tl=document.getElementById('timeline');
+  if(!doses.length){tl.innerHTML='<div class="empty-msg">No reminders yet — add your first medicine below.</div>';}
+  else{
+    tl.innerHTML=doses.map(d=>{
+      const pill=d.st==='taken'?`<span class="di-pill" style="background:rgba(0,255,136,.08);color:var(--green);border:1px solid rgba(0,255,136,.2);text-shadow:0 0 6px rgba(0,255,136,.4)">✓ Taken</span>`:d.st==='overdue'?`<span class="di-pill" style="background:rgba(255,59,92,.08);color:var(--red);border:1px solid rgba(255,59,92,.2)">⚠ Missed</span>`:`<span class="di-pill" style="background:rgba(0,245,255,.07);color:var(--cyan);border:1px solid rgba(0,245,255,.2);text-shadow:0 0 6px rgba(0,245,255,.3)">Upcoming</span>`;
+      const tc=d.st==='taken'?'mt':d.st==='overdue'?'red':'cyc';
+      return `<div class="dose-item ${d.st}" onclick="toggleDose('${d.m.id}','${d.t}')">
+        <div class="di-time ${tc}">${d.t}</div>
+        <div class="di-dot" style="background:${d.m.color}18;box-shadow:0 0 10px ${d.m.color}30">${d.st==='taken'?'✅':'💊'}</div>
+        <div class="di-body"><div class="di-name">${d.m.name}</div><div class="di-meta">${d.m.dose} · ${d.m.food}</div></div>
+        ${pill}
+        <button class="check-circle ${d.st==='taken'?'done':''}" onclick="event.stopPropagation();toggleDose('${d.m.id}','${d.t}')">✓</button>
+      </div>`;
+    }).join('');
+  }
+  const mg=document.getElementById('medsGrid');
+  if(!meds.length){mg.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--muted);font-size:13px;">No medicines added yet.</div>';}
+  else{
+    mg.innerHTML=meds.map(m=>`<div class="med-card" style="--acc:${m.color}">
+      <div class="mc-head"><div class="mc-icon" style="background:${m.color}18;box-shadow:0 0 10px ${m.color}30">💊</div><div><div class="mc-name">${m.name}</div><div class="mc-dose">${m.dose}</div></div></div>
+      <div class="mc-chips">${m.times.map(t=>`<span class="tc">${t}</span>`).join('')}</div>
+      <div class="mc-foot"><div class="mc-dur">📅 ${m.dur} · ${m.food}</div><button class="del-btn" onclick="delMed('${m.id}')">Remove</button></div>
+    </div>`).join('');
+  }
+}
+function toast(msg,type='cyan'){
+  const cols={cyan:'#00f5ff',green:'#00ff88',red:'#ff3b5c',orange:'#ff6b35'};
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.borderColor=cols[type];el.style.color=cols[type];el.style.boxShadow=`0 0 16px ${cols[type]}40`;
+  el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(-50%) translateY(20px)';},3200);
+}
+render();
+</script>
+</body>
+</html>

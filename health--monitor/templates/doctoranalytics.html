@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HealthAI — Doctor Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#02040d;--card:rgba(13,18,37,0.92);--border:rgba(255,45,120,0.12);--text:#eef2ff;--muted:#6b7db3;--pink:#ff2d78;--green:#00ff88;--red:#ff3b5c;--orange:#ff6b35;--cyan:#00f5ff;--purple:#a259ff;--yellow:#ffe600;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,45,120,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,120,.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.page{max-width:1000px;margin:0 auto;padding:28px 20px 80px;position:relative;z-index:1;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(5,8,16,.9);backdrop-filter:blur(20px);border:1px solid rgba(255,45,120,.08);border-radius:18px;margin-bottom:32px;flex-wrap:wrap;gap:10px;}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.nav-icon{width:38px;height:38px;border-radius:10px;overflow:hidden;}
+.nav-icon img{width:100%;height:100%;object-fit:cover;}
+.nav-name{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;}
+.nav-name span{color:var(--pink);}
+.nav-link{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border:1px solid transparent;transition:all .2s;}
+.nav-link:hover{border-color:rgba(255,45,120,.2);color:var(--pink);}
+.page-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;}
+.page-sub{font-size:14px;color:var(--muted);margin-bottom:24px;}
+.sec-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.9px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;position:relative;overflow:hidden;}
+.kpi::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;background:var(--kpi-color,var(--pink));opacity:.06;transform:translate(20px,-20px);}
+.kpi-icon{font-size:22px;margin-bottom:8px;}
+.kpi-val{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;line-height:1;color:var(--kpi-color,var(--pink));}
+.kpi-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:5px;}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* CHARTS GRID */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;}
+.chart-card h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.chart-full{grid-column:1/-1;}
+canvas{max-height:210px;}
+
+/* RISK DISTRIBUTION */
+.risk-row{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;}
+.risk-bar-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;flex:1;min-width:260px;}
+.risk-bar-item{margin-bottom:14px;}
+.rb-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.rb-label{font-size:13px;font-weight:600;}
+.rb-count{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.rb-track{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+.rb-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+
+/* APPOINTMENT STATUS */
+.appt-status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.as-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;}
+.as-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;line-height:1;}
+.as-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:4px;}
+
+/* RECENT TABLE */
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead{background:rgba(255,45,120,.04);}
+th{padding:12px 14px;text-align:left;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;}
+td{padding:12px 14px;border-top:1px solid var(--border);vertical-align:middle;}
+tr:hover td{background:rgba(255,255,255,.015);}
+.risk-pill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;}
+.low{background:rgba(0,255,136,.1);color:var(--green);}
+.mod{background:rgba(255,107,53,.1);color:var(--orange);}
+.high{background:rgba(255,59,92,.1);color:var(--red);}
+
+.watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;}
+.wm-dot{width:6px;height:6px;border-radius:50%;background:#a259ff;animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.6)}70%{box-shadow:0 0 0 8px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.6px;color:rgba(162,89,255,.45);}
+.wm-text b{color:rgba(162,89,255,.9);}
+@media(max-width:700px){.kpi-grid{grid-template-columns:1fr 1fr;}.charts-grid{grid-template-columns:1fr;}.appt-status-grid{grid-template-columns:1fr 1fr;}}
+
+/* ── NEON GRID OVERLAY ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,245,255,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,255,0.025) 1px,transparent 1px);
+  background-size:60px 60px;}
+/* ── SCANLINE ── */
+body::after{content:'';position:fixed;top:-100%;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(0,245,255,0.3),transparent);
+  animation:scanDown 6s linear infinite;z-index:0;pointer-events:none;}
+@keyframes scanDown{0%{top:-2px}100%{top:100vh}}
+/* ── ORB GLOWS ── */
+.neon-orb1{position:fixed;width:600px;height:600px;top:-150px;right:-150px;
+  border-radius:50%;background:radial-gradient(circle,rgba(0,245,255,0.08),transparent 70%);
+  filter:blur(100px);pointer-events:none;z-index:0;}
+.neon-orb2{position:fixed;width:500px;height:500px;bottom:-150px;left:-150px;
+  border-radius:50%;background:radial-gradient(circle,rgba(162,89,255,0.08),transparent 70%);
+  filter:blur(100px);pointer-events:none;z-index:0;}
+/* ── NEON CARD GLOW ON HOVER ── */
+.section:hover,.card:hover,.vital-card:hover,.stat-card:hover{box-shadow:0 0 30px rgba(0,245,255,0.07);}
+/* ── NEON INPUT FOCUS ── */
+input:focus,select:focus,textarea:focus{
+  border-color:var(--cyan)!important;
+  box-shadow:0 0 0 3px rgba(0,245,255,0.12),0 0 20px rgba(0,245,255,0.08)!important;}
+/* ── NEON BUTTON GLOW ── */
+.btn-primary:hover{box-shadow:0 0 30px rgba(0,245,255,0.35),0 10px 28px rgba(0,245,255,0.35)!important;}
+/* ── NEON WATERMARK ENHANCED ── */
+.watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;}
+.wm-dot{width:7px;height:7px;border-radius:50%;background:#a259ff;box-shadow:0 0 8px rgba(162,89,255,0.8);animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.7)}70%{box-shadow:0 0 0 9px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.8px;color:rgba(162,89,255,0.5);text-shadow:0 0 8px rgba(162,89,255,0.3);}
+.wm-text b{color:rgba(162,89,255,0.95);text-shadow:0 0 10px rgba(162,89,255,0.7);}
+/* ── NEON SOS ── */
+#global-sos,#sos{box-shadow:0 0 30px rgba(255,59,92,0.6)!important;}
+/* ── NEON NAV LOGO TEXT ── */
+.nav-name span,.logo-name span{text-shadow:0 0 12px rgba(0,245,255,0.6);}
+.nav-name,.logo-name{text-shadow:0 0 16px rgba(0,245,255,0.2);}
+</style>
+</head>
+<body>
+<div class="neon-orb1"></div><div class="neon-orb2"></div>
+<div class="page">
+<nav>
+  <div class="nav-logo">
+    <div class="nav-icon"><img src="/static/img/logo.png" alt="Logo"/></div>
+    <div class="nav-name">Health<span>AI</span></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/doctor" class="nav-link">← Dashboard</a>
+    <a href="/patient-records" class="nav-link">👥 Patient Records</a>
+    <a href="/appointments" class="nav-link">📅 Appointments</a>
+    <a href="/logout" class="nav-link" style="color:var(--red)">Logout</a>
+  </div>
+</nav>
+
+<div class="page-title">📈 Doctor Analytics</div>
+<p class="page-sub">Population-wide vitals trends and your patient performance metrics.</p>
+
+<!-- KPI -->
+<div class="sec-label">Overview</div>
+<div class="kpi-grid">
+  <div class="kpi" style="--kpi-color:var(--pink)">
+    <div class="kpi-icon">👥</div>
+    <div class="kpi-val">{{ patient_count }}</div>
+    <div class="kpi-lbl">Total Patients</div>
+    <div class="kpi-sub">{{ my_patient_count }} under your care</div>
+  </div>
+  <div class="kpi" style="--kpi-color:var(--cyan)">
+    <div class="kpi-icon">📊</div>
+    <div class="kpi-val">{{ total_records }}</div>
+    <div class="kpi-lbl">Total Records</div>
+    <div class="kpi-sub">{{ my_records_count }} by your patients</div>
+  </div>
+  <div class="kpi" style="--kpi-color:var(--purple)">
+    <div class="kpi-icon">💊</div>
+    <div class="kpi-val">{{ presc_count }}</div>
+    <div class="kpi-lbl">Prescriptions Issued</div>
+    <div class="kpi-sub">By you</div>
+  </div>
+  <div class="kpi" style="--kpi-color:var(--green)">
+    <div class="kpi-icon">✅</div>
+    <div class="kpi-val">{{ appt_dict.get('accepted', 0) }}</div>
+    <div class="kpi-lbl">Appts Accepted</div>
+    <div class="kpi-sub">{{ appt_dict.get('pending', 0) }} still pending</div>
+  </div>
+</div>
+
+<!-- RISK DISTRIBUTION -->
+<div class="sec-label">Risk Distribution (All Patients)</div>
+<div class="risk-row">
+  <div class="risk-bar-card">
+    {% set total = risk_counts|sum if risk_counts else 1 %}
+    {% for i in range(risk_labels|length) %}
+    {% set lbl = risk_labels[i] %}
+    {% set cnt = risk_counts[i] %}
+    {% set pct = ((cnt / total) * 100)|round(0)|int %}
+    <div class="risk-bar-item">
+      <div class="rb-header">
+        <div class="rb-label" style="color:{% if 'High' in lbl %}var(--red){% elif 'Moderate' in lbl %}var(--orange){% else %}var(--green){% endif %}">{{ lbl }}</div>
+        <div class="rb-count">{{ cnt }} <span style="font-size:11px;color:var(--muted)">({{ pct }}%)</span></div>
+      </div>
+      <div class="rb-track"><div class="rb-fill" style="width:{{ pct }}%;background:{% if 'High' in lbl %}var(--red){% elif 'Moderate' in lbl %}var(--orange){% else %}var(--green){% endif %}"></div></div>
+    </div>
+    {% else %}
+    <div style="color:var(--muted);font-size:13px;">No risk data available yet.</div>
+    {% endfor %}
+  </div>
+
+  <!-- APPOINTMENT STATUS -->
+  <div class="risk-bar-card" style="flex:0.6;min-width:200px">
+    <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;">Appointment Status</div>
+    <div class="risk-bar-item">
+      <div class="rb-header"><div class="rb-label" style="color:var(--green)">Accepted</div><div class="rb-count">{{ appt_dict.get('accepted',0) }}</div></div>
+      <div class="rb-track"><div class="rb-fill" style="width:{{ ((appt_dict.get('accepted',0)/([appt_dict.values()|sum,1]|max))*100)|round(0)|int }}%;background:var(--green)"></div></div>
+    </div>
+    <div class="risk-bar-item">
+      <div class="rb-header"><div class="rb-label" style="color:var(--orange)">Pending</div><div class="rb-count">{{ appt_dict.get('pending',0) }}</div></div>
+      <div class="rb-track"><div class="rb-fill" style="width:{{ ((appt_dict.get('pending',0)/([appt_dict.values()|sum,1]|max))*100)|round(0)|int }}%;background:var(--orange)"></div></div>
+    </div>
+    <div class="risk-bar-item">
+      <div class="rb-header"><div class="rb-label" style="color:var(--red)">Rejected</div><div class="rb-count">{{ appt_dict.get('rejected',0) }}</div></div>
+      <div class="rb-track"><div class="rb-fill" style="width:{{ ((appt_dict.get('rejected',0)/([appt_dict.values()|sum,1]|max))*100)|round(0)|int }}%;background:var(--red)"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="sec-label">Vitals Trends (All Patients)</div>
+<div class="charts-grid">
+  <div class="chart-card"><h3>❤️ Heart Rate</h3><canvas id="hrChart"></canvas></div>
+  <div class="chart-card"><h3>💧 SpO₂</h3><canvas id="spo2Chart"></canvas></div>
+  <div class="chart-card"><h3>🌡️ Temperature</h3><canvas id="tempChart"></canvas></div>
+  <div class="chart-card"><h3>⭐ Health Scores</h3><canvas id="scoreChart"></canvas></div>
+  <div class="chart-card chart-full"><h3>🫀 Risk Level Over Time (Donut)</h3><canvas id="riskDonut" style="max-height:180px;max-width:180px;margin:0 auto;display:block;"></canvas></div>
+</div>
+
+<!-- RECENT RECORDS -->
+<div class="sec-label">Recent Vitals — All Patients</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Patient</th><th>Heart Rate</th><th>SpO₂</th><th>Temp</th><th>Result</th><th>Score</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for r in all_records[-20:]|reverse %}
+      <tr>
+        <td style="font-weight:600">{{ r[0] }}</td>
+        <td>{{ r[1] }} <span style="font-size:10px;color:var(--muted)">bpm</span></td>
+        <td>{{ r[2] }}<span style="font-size:10px;color:var(--muted)">%</span></td>
+        <td>{{ r[3] }}<span style="font-size:10px;color:var(--muted)">°C</span></td>
+        <td><span class="risk-pill {% if r[4]=='High Risk' %}high{% elif r[4]=='Moderate Risk' %}mod{% else %}low{% endif %}">{{ r[4] }}</span></td>
+        <td>{{ r[5] }}</td>
+        <td style="font-size:11px;color:var(--muted)">{{ (r[6] or '')[:10] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px;">No records found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+</div>
+<div class="watermark"><div class="wm-dot"></div><div class="wm-text"><b>MADHAVAN</b> AI&DS</div></div>
+
+<script>
+const hr    = {{ hr|tojson }};
+const spo2  = {{ spo2|tojson }};
+const temp  = {{ temp|tojson }};
+const score = {{ score|tojson }};
+const lbs   = hr.map((_,i)=>'#'+(i+1));
+const rLabels = {{ risk_labels|tojson }};
+const rCounts = {{ risk_counts|tojson }};
+
+const gridC = 'rgba(255,255,255,0.04)';
+const tickC = '#6b7db3';
+const base = {
+  type:'line',
+  options:{responsive:true,animation:{duration:700},plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:tickC,font:{size:10},maxTicksLimit:8},grid:{color:gridC}},
+            y:{ticks:{color:tickC,font:{size:10}},grid:{color:gridC}}}}
+};
+
+function mk(id,data,color,label){
+  if(!data.length) return;
+  new Chart(document.getElementById(id),{...base,data:{labels:lbs,datasets:[{label,data,borderColor:color,backgroundColor:color+'14',fill:true,tension:.4,pointRadius:2,pointBackgroundColor:color,borderWidth:2}]}});
+}
+mk('hrChart',   hr,   '#ff3b5c','Heart Rate');
+mk('spo2Chart', spo2, '#00f5ff','SpO₂');
+mk('tempChart', temp, '#ff6b35','Temperature');
+mk('scoreChart',score,'#00ff88','Health Score');
+
+if(rLabels.length){
+  new Chart(document.getElementById('riskDonut'),{
+    type:'doughnut',
+    data:{labels:rLabels,datasets:[{data:rCounts,backgroundColor:['#00ff8830','#ff6b3530','#ff3b5c30'],borderColor:['#00ff88','#ff6b35','#ff3b5c'],borderWidth:2}]},
+    options:{responsive:true,plugins:{legend:{position:'right',labels:{color:'#6b7db3',font:{size:11}}}}}
+  });
+}
+</script>
+</body>
+</html>c

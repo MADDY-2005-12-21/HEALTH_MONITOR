@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>HealthAI — My Availability</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#02040d;--card:rgba(13,18,37,0.92);--border:rgba(255,45,120,0.12);--text:#eef2ff;--muted:#6b7db3;--pink:#ff2d78;--green:#00ff88;--red:#ff3b5c;--orange:#ff6b35;--cyan:#00f5ff;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,45,120,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,120,.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.page{max-width:920px;margin:0 auto;padding:28px 20px 80px;position:relative;z-index:1;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(5,8,16,.9);backdrop-filter:blur(20px);border:1px solid rgba(255,45,120,.08);border-radius:18px;margin-bottom:32px;flex-wrap:wrap;gap:10px;}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.nav-icon{width:38px;height:38px;border-radius:10px;overflow:hidden;}
+.nav-icon img{width:100%;height:100%;object-fit:cover;}
+.nav-name{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;}
+.nav-name span{color:var(--pink);}
+.nav-link{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;border:1px solid transparent;transition:all .2s;}
+.nav-link:hover{border-color:rgba(255,45,120,.2);color:var(--pink);}
+.page-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;}
+.page-sub{font-size:14px;color:var(--muted);margin-bottom:24px;}
+
+/* STATUS TOGGLE */
+.status-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.status-info h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px;}
+.status-info p{font-size:13px;color:var(--muted);}
+.status-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;}
+.toggle-row{display:flex;gap:10px;}
+.toggle-btn{padding:10px 22px;border-radius:10px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:all .2s;}
+.btn-available{background:linear-gradient(135deg,var(--green),#00cc6a);color:#000;}
+.btn-unavailable{background:linear-gradient(135deg,var(--red),#cc2244);color:#fff;}
+.btn-busy{background:linear-gradient(135deg,var(--orange),#cc4400);color:#fff;}
+
+/* WEEK CALENDAR */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:24px;}
+.day-col{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.day-header{padding:10px;text-align:center;border-bottom:1px solid var(--border);}
+.day-name{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px;}
+.day-num{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;}
+.day-col.today .day-header{background:rgba(255,45,120,.08);}
+.day-col.today .day-num{color:var(--pink);}
+.slots-list{padding:8px;display:flex;flex-direction:column;gap:4px;min-height:80px;}
+.slot{padding:5px 8px;border-radius:7px;font-size:10px;font-weight:600;text-align:center;cursor:pointer;border:1px solid transparent;transition:all .2s;}
+.slot.available{background:rgba(0,255,136,.1);color:var(--green);border-color:rgba(0,255,136,.2);}
+.slot.booked{background:rgba(255,45,120,.1);color:var(--pink);border-color:rgba(255,45,120,.2);cursor:default;}
+.slot.blocked{background:rgba(107,125,179,.08);color:var(--muted);border-color:rgba(107,125,179,.15);}
+.slot:not(.booked):hover{transform:scale(1.04);}
+.add-slot-btn{width:100%;padding:5px;border-radius:7px;border:1px dashed rgba(255,45,120,.2);background:transparent;color:rgba(255,45,120,.4);font-size:16px;cursor:pointer;transition:all .2s;margin-top:4px;}
+.add-slot-btn:hover{border-color:rgba(255,45,120,.5);color:var(--pink);}
+
+/* SEC LABEL */
+.sec-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.9px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* RECURRING SCHEDULE */
+.schedule-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:24px;}
+.days-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.day-toggle{width:42px;height:42px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.day-toggle.on{background:rgba(255,45,120,.1);border-color:rgba(255,45,120,.3);color:var(--pink);}
+.time-row{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:12px;}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px;}
+.field input,.field select{width:100%;padding:11px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.field input:focus,.field select:focus{border-color:var(--pink);}
+.field select option{background:var(--bg);}
+.btn-save{padding:12px 24px;background:linear-gradient(135deg,var(--pink),#cc1f5e);border:none;border-radius:10px;color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn-save:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,45,120,.3);}
+
+/* APPOINTMENT QUEUE */
+.appt-list{display:flex;flex-direction:column;gap:10px;}
+.appt-item{background:var(--bg);border-radius:12px;padding:14px 18px;border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;transition:border-color .2s;}
+.appt-item:hover{border-color:rgba(255,45,120,.2);}
+.appt-info h4{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:2px;}
+.appt-info p{font-size:12px;color:var(--muted);}
+.appt-btns{display:flex;gap:8px;}
+.ab{padding:7px 16px;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;border:none;cursor:pointer;transition:all .2s;}
+.ab-acc{background:rgba(0,255,136,.12);color:var(--green);border:1px solid rgba(0,255,136,.2);}
+.ab-acc:hover{background:rgba(0,255,136,.2);}
+.ab-rej{background:rgba(255,59,92,.08);color:var(--red);border:1px solid rgba(255,59,92,.2);}
+.ab-rej:hover{background:rgba(255,59,92,.15);}
+.status-badge{padding:3px 12px;border-radius:20px;font-size:10px;font-weight:700;}
+
+/* LEGEND */
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+.legend-dot{width:10px;height:10px;border-radius:3px;}
+
+.watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;}
+.wm-dot{width:6px;height:6px;border-radius:50%;background:#a259ff;animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.6)}70%{box-shadow:0 0 0 8px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.6px;color:rgba(162,89,255,.45);}
+.wm-text b{color:rgba(162,89,255,.9);}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(13,18,37,.96);padding:12px 22px;border-radius:12px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none;border:1px solid transparent;}
+@media(max-width:700px){.week-grid{grid-template-columns:repeat(4,1fr);}.time-row{grid-template-columns:1fr 1fr;}}
+@media(max-width:450px){.week-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ── NEON GRID OVERLAY ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,245,255,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,255,0.025) 1px,transparent 1px);
+  background-size:60px 60px;}
+/* ── SCANLINE ── */
+body::after{content:'';position:fixed;top:-100%;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(0,245,255,0.3),transparent);
+  animation:scanDown 6s linear infinite;z-index:0;pointer-events:none;}
+@keyframes scanDown{0%{top:-2px}100%{top:100vh}}
+/* ── ORB GLOWS ── */
+.neon-orb1{position:fixed;width:600px;height:600px;top:-150px;right:-150px;
+  border-radius:50%;background:radial-gradient(circle,rgba(0,245,255,0.08),transparent 70%);
+  filter:blur(100px);pointer-events:none;z-index:0;}
+.neon-orb2{position:fixed;width:500px;height:500px;bottom:-150px;left:-150px;
+  border-radius:50%;background:radial-gradient(circle,rgba(162,89,255,0.08),transparent 70%);
+  filter:blur(100px);pointer-events:none;z-index:0;}
+/* ── NEON CARD GLOW ON HOVER ── */
+.section:hover,.card:hover,.vital-card:hover,.stat-card:hover{box-shadow:0 0 30px rgba(0,245,255,0.07);}
+/* ── NEON INPUT FOCUS ── */
+input:focus,select:focus,textarea:focus{
+  border-color:var(--cyan)!important;
+  box-shadow:0 0 0 3px rgba(0,245,255,0.12),0 0 20px rgba(0,245,255,0.08)!important;}
+/* ── NEON BUTTON GLOW ── */
+.btn-primary:hover{box-shadow:0 0 30px rgba(0,245,255,0.35),0 10px 28px rgba(0,245,255,0.35)!important;}
+/* ── NEON WATERMARK ENHANCED ── */
+.watermark{position:fixed;bottom:14px;right:18px;display:flex;align-items:center;gap:7px;z-index:9999;pointer-events:none;}
+.wm-dot{width:7px;height:7px;border-radius:50%;background:#a259ff;box-shadow:0 0 8px rgba(162,89,255,0.8);animation:pwm 1.4s infinite;}
+@keyframes pwm{0%{box-shadow:0 0 0 0 rgba(162,89,255,.7)}70%{box-shadow:0 0 0 9px rgba(162,89,255,0)}100%{box-shadow:0 0 0 0 rgba(162,89,255,0)}}
+.wm-text{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.8px;color:rgba(162,89,255,0.5);text-shadow:0 0 8px rgba(162,89,255,0.3);}
+.wm-text b{color:rgba(162,89,255,0.95);text-shadow:0 0 10px rgba(162,89,255,0.7);}
+/* ── NEON SOS ── */
+#global-sos,#sos{box-shadow:0 0 30px rgba(255,59,92,0.6)!important;}
+/* ── NEON NAV LOGO TEXT ── */
+.nav-name span,.logo-name span{text-shadow:0 0 12px rgba(0,245,255,0.6);}
+.nav-name,.logo-name{text-shadow:0 0 16px rgba(0,245,255,0.2);}
+</style>
+</head>
+<body>
+<div class="neon-orb1"></div><div class="neon-orb2"></div>
+<div class="page">
+<nav>
+  <div class="nav-logo">
+    <div class="nav-icon"><img src="/static/img/logo.png" alt="Logo"/></div>
+    <div class="nav-name">Health<span>AI</span></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/doctor" class="nav-link">← Dashboard</a>
+    <a href="/appointments" class="nav-link">📅 All Appointments</a>
+    <a href="/logout" class="nav-link" style="color:var(--red)">Logout</a>
+  </div>
+</nav>
+
+<div class="page-title">📅 My Availability</div>
+<p class="page-sub">Manage your schedule, working hours, and appointment slots.</p>
+
+<!-- CURRENT STATUS -->
+<div class="status-card">
+  <div class="status-info">
+    <h3><span class="status-dot" id="statusDot" style="background:var(--green)"></span><span id="statusText">Available</span></h3>
+    <p id="statusSub">Patients can book appointments with you right now.</p>
+  </div>
+  <div class="toggle-row">
+    <button class="toggle-btn btn-available" onclick="setStatus('available')">✓ Available</button>
+    <button class="toggle-btn btn-busy" onclick="setStatus('busy')">⏳ Busy</button>
+    <button class="toggle-btn btn-unavailable" onclick="setStatus('unavailable')">✕ Off Today</button>
+  </div>
+</div>
+
+<!-- RECURRING SCHEDULE -->
+<div class="schedule-card">
+  <div class="sec-label">Working Hours</div>
+  <div class="days-row" id="daysRow">
+    <button class="day-toggle on" data-d="Mon" onclick="toggleDay(this)">Mon</button>
+    <button class="day-toggle on" data-d="Tue" onclick="toggleDay(this)">Tue</button>
+    <button class="day-toggle on" data-d="Wed" onclick="toggleDay(this)">Wed</button>
+    <button class="day-toggle on" data-d="Thu" onclick="toggleDay(this)">Thu</button>
+    <button class="day-toggle on" data-d="Fri" onclick="toggleDay(this)">Fri</button>
+    <button class="day-toggle" data-d="Sat" onclick="toggleDay(this)">Sat</button>
+    <button class="day-toggle" data-d="Sun" onclick="toggleDay(this)">Sun</button>
+  </div>
+  <div class="time-row">
+    <div class="field"><label>Start Time</label><input type="time" id="startTime" value="09:00"/></div>
+    <div class="field"><label>End Time</label><input type="time" id="endTime" value="17:00"/></div>
+    <button class="btn-save" onclick="saveSchedule()">Save Schedule</button>
+  </div>
+  <div class="field">
+    <label>Appointment Duration</label>
+    <select id="slotDur" style="max-width:200px">
+      <option value="15">15 minutes</option>
+      <option value="20">20 minutes</option>
+      <option value="30" selected>30 minutes</option>
+      <option value="45">45 minutes</option>
+      <option value="60">1 hour</option>
+    </select>
+  </div>
+</div>
+
+<!-- WEEK VIEW -->
+<div class="sec-label">This Week's Slots</div>
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(0,255,136,.4)"></div>Available</div>
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(255,45,120,.4)"></div>Booked</div>
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(107,125,179,.3)"></div>Blocked</div>
+</div>
+<div class="week-grid" id="weekGrid"></div>
+
+<!-- PENDING APPOINTMENTS -->
+<div class="sec-label" style="margin-top:24px">Pending Appointment Requests</div>
+<div class="appt-list" id="apptList">
+  {% if appointments %}
+    {% for a in appointments %}
+      {% if a[5] == 'pending' %}
+      <div class="appt-item">
+        <div class="appt-info">
+          <h4>{{ a[1] }}</h4>
+          <p>📅 {{ a[3] }} &nbsp;·&nbsp; 🕐 {{ a[4] }}</p>
+        </div>
+        <div class="appt-btns">
+          <form method="post" action="/appointment-action" style="display:inline">
+            <input type="hidden" name="id" value="{{ a[0] }}"/>
+            <input type="hidden" name="action" value="accepted"/>
+            <button type="submit" class="ab ab-acc">✓ Accept</button>
+          </form>
+          <form method="post" action="/appointment-action" style="display:inline">
+            <input type="hidden" name="id" value="{{ a[0] }}"/>
+            <input type="hidden" name="action" value="rejected"/>
+            <button type="submit" class="ab ab-rej">✕ Decline</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    {% else %}
+    <div style="text-align:center;padding:28px;color:var(--muted);font-size:13px;">No pending requests right now.</div>
+    {% endfor %}
+  {% else %}
+  <div style="text-align:center;padding:28px;color:var(--muted);font-size:13px;">No pending appointment requests.</div>
+  {% endif %}
+</div>
+
+</div>
+<div class="watermark"><div class="wm-dot"></div><div class="wm-text"><b>MADHAVAN</b> AI&DS</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATUS ──
+const statusMeta={
+  available:{dot:'var(--green)',text:'Available',sub:'Patients can book appointments with you right now.'},
+  busy:{dot:'var(--orange)',text:'Busy',sub:'You are currently in a session. New bookings are paused.'},
+  unavailable:{dot:'var(--red)',text:'Off Today',sub:'Your schedule is closed for today.'}
+};
+let doctorStatus=localStorage.getItem('doc_status')||'available';
+function setStatus(s){
+  doctorStatus=s; localStorage.setItem('doc_status',s);
+  const m=statusMeta[s];
+  document.getElementById('statusDot').style.background=m.dot;
+  document.getElementById('statusText').textContent=m.text;
+  document.getElementById('statusSub').textContent=m.sub;
+  toast('Status updated: '+m.text,'green');
+}
+setStatus(doctorStatus);
+
+// ── WORKING DAYS ──
+let workDays=JSON.parse(localStorage.getItem('doc_days')||'["Mon","Tue","Wed","Thu","Fri"]');
+document.querySelectorAll('.day-toggle').forEach(b=>{
+  if(!workDays.includes(b.dataset.d)) b.classList.remove('on');
+});
+function toggleDay(btn){
+  btn.classList.toggle('on');
+  workDays=Array.from(document.querySelectorAll('.day-toggle.on')).map(b=>b.dataset.d);
+  localStorage.setItem('doc_days',JSON.stringify(workDays));
+}
+
+function saveSchedule(){
+  const s=document.getElementById('startTime').value;
+  const e=document.getElementById('endTime').value;
+  const d=document.getElementById('slotDur').value;
+  localStorage.setItem('doc_hours',JSON.stringify({start:s,end:e,dur:d}));
+  toast('Schedule saved!','green');
+  buildWeek();
+}
+
+// ── WEEK GRID ──
+function buildWeek(){
+  const hours=JSON.parse(localStorage.getItem('doc_hours')||'{"start":"09:00","end":"17:00","dur":"30"}');
+  const bookedSlots=JSON.parse(localStorage.getItem('doc_booked')||'{}');
+  const blockedSlots=JSON.parse(localStorage.getItem('doc_blocked')||'{}');
+  const wg=document.getElementById('weekGrid');
+  const today=new Date();
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html='';
+  for(let i=0;i<7;i++){
+    const d=new Date(today);
+    d.setDate(today.getDate()-today.getDay()+i);
+    const dayName=days[d.getDay()];
+    const dateStr=d.toISOString().slice(0,10);
+    const isToday=d.toDateString()===today.toDateString();
+    const isWorkDay=workDays.includes(dayName);
+    let slots='';
+    if(isWorkDay){
+      const[sh,sm]=hours.start.split(':').map(Number);
+      const[eh,em]=hours.end.split(':').map(Number);
+      const dur=parseInt(hours.dur);
+      let cur=sh*60+sm;
+      const end=eh*60+em;
+      while(cur+dur<=end){
+        const hh=String(Math.floor(cur/60)).padStart(2,'0');
+        const mm=String(cur%60).padStart(2,'0');
+        const t=hh+':'+mm;
+        const k=dateStr+'_'+t;
+        const st=bookedSlots[k]?'booked':blockedSlots[k]?'blocked':'available';
+        slots+=`<div class="slot ${st}" onclick="toggleSlot('${k}')" title="${t} — ${st}">${t}</div>`;
+        cur+=dur;
+      }
+      slots+=`<button class="add-slot-btn" onclick="blockDay('${dateStr}')">×</button>`;
+    } else {
+      slots='<div style="text-align:center;padding:10px;font-size:10px;color:var(--muted);">Off</div>';
+    }
+    html+=`<div class="day-col ${isToday?'today':''}">
+      <div class="day-header"><div class="day-name">${dayName}</div><div class="day-num">${d.getDate()}</div></div>
+      <div class="slots-list">${slots}</div>
+    </div>`;
+  }
+  wg.innerHTML=html;
+}
+
+function toggleSlot(k){
+  const blocked=JSON.parse(localStorage.getItem('doc_blocked')||'{}');
+  if(blocked[k]) delete blocked[k]; else blocked[k]=1;
+  localStorage.setItem('doc_blocked',JSON.stringify(blocked));
+  buildWeek();
+}
+function blockDay(dateStr){
+  const blocked=JSON.parse(localStorage.getItem('doc_blocked')||'{}');
+  const hours=JSON.parse(localStorage.getItem('doc_hours')||'{"start":"09:00","end":"17:00","dur":"30"}');
+  const[sh,sm]=hours.start.split(':').map(Number);
+  const[eh,em]=hours.end.split(':').map(Number);
+  const dur=parseInt(hours.dur);
+  let cur=sh*60+sm;
+  while(cur+dur<=(eh*60+em)){
+    const hh=String(Math.floor(cur/60)).padStart(2,'0');
+    const mm=String(cur%60).padStart(2,'0');
+    blocked[dateStr+'_'+hh+':'+mm]=1; cur+=dur;
+  }
+  localStorage.setItem('doc_blocked',JSON.stringify(blocked));
+  buildWeek();
+  toast('Day blocked','orange');
+}
+
+function toast(msg,type='green'){
+  const cols={green:'#00ff88',red:'#ff3b5c',orange:'#ff6b35',cyan:'#00f5ff'};
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.borderColor=cols[type];el.style.color=cols[type];
+  el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(-50%) translateY(16px)';},2500);
+}
+
+buildWeek();
+</script>
+</body>
+</html>
