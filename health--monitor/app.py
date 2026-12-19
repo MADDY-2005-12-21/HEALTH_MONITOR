@@ -4,8 +4,7 @@ from model import predict_risk, health_score, generate_tips
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY")
-
+app.secret_key = "secret123"
 # ── ANTHROPIC CONFIG ──
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 
