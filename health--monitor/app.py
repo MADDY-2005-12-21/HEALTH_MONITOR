@@ -943,7 +943,8 @@ def doctor_analytics():
         total_records=len(all_records),
         my_records_count=len(my_records),
     )
+# Initialize database for local and Render deployment
+init_db()
 
 if __name__ == '__main__':
-    init_db()
     socketio.run(app, debug=True, port=5000)
